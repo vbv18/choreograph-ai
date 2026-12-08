@@ -19,7 +19,7 @@ import { useEffect, useState, useRef } from "react";
 import sendMessage from "../features/sendMessage.js";
 import createConversation from "../features/createConversation.js";
 import editConversation from "../features/editConversation.js";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import {
   addConversation,
   setConversationTitle,
@@ -38,6 +38,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
   // const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const dispatch = useDispatch();
+  const store = useStore();
   const { selectedConversation } = useSelector((state) => state.conversation);
   const { isLoading } = useSelector((state) => state.message);
   const [selectedAgent, setSelectedAgent] = useState("auto");
@@ -72,13 +73,11 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
   }, [initialPrompt, onResetPrompt]);
 
   async function handleSendMessage() {
-    dispatch(setIsLoading(true));
-
     const prompt = value.trim();
 
     if (!prompt || isLoading) return;
 
-    setIsLoading(true);
+    dispatch(setIsLoading(true));
     setErrorMessage("");
     setValue("");
 
@@ -125,7 +124,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
       const formData = new FormData();
       formData.append("prompt", prompt);
       formData.append("conversationId", currentConv?._id);
-      formData.append("agent", selectedAgent.toLowerCase().trim());
+      formData.append("agent", selectedAgent);
       for (const file of selectedFiles) {
         formData.append("files", file);
       }
@@ -140,6 +139,10 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
         if (data.credits) {
           dispatch(updateCredits(data.credits));
         }
+
+        // The reply is already saved; only render it if its conversation is still open
+        const openId = store.getState().conversation.selectedConversation?._id;
+        if (openId !== currentConv._id) return;
 
         const receivedArtifacts = Array.isArray(data?.artifacts)
           ? data.artifacts
@@ -174,7 +177,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
         "Unable to send message. Please ensure backend services are running.",
       );
     } finally {
-      setIsLoading(false);
+      dispatch(setIsLoading(false));
     }
   }
 
