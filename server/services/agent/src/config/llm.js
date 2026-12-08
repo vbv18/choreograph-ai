@@ -5,7 +5,7 @@ import { ChatOpenRouter } from "@langchain/openrouter";
 // Primary models
 export const groq = new ChatGroq({
   model: "openai/gpt-oss-120b",
-  temperature: 1,
+  temperature: 0.4,
   apiKey: process.env.GROQ_API_KEY,
 });
 
@@ -22,9 +22,15 @@ export const gemini = new ChatGoogleGenerativeAI({
   apiKey: process.env.GOOGLE_API_KEY,
 });
 
+export const document = new ChatGroq({
+  model: "openai/gpt-oss-120b",
+  temperature: 0,
+  apiKey: process.env.GROQ_API_KEY,
+});
+
 // Models with fallbacks
 export const chatModel = groq.withFallbacks([gemini]);
 
 export const codingModel = openrouter.withFallbacks([groq]);
 
-export const documentModel = groq.withFallbacks([gemini]);
+export const documentModel = document.withFallbacks([groq]);
