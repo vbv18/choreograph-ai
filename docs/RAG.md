@@ -195,7 +195,7 @@ A **vector database** stores embeddings and quickly finds the ones closest to a 
 | More PDFs later | Added to the same collection |
 | Follow-up questions | Reuse the collection through `fromExistingCollection`, with no new upload needed |
 | Deletion | The chat service deletes the collection when the conversation is deleted |
-| Security | Qdrant is reached by URL only. `QDRANT_API_KEY` is in `.env.example` but the code does not use it. |
+| Security | `QDRANT_API_KEY` is sent with every request. The agent's LangChain client reads it from the environment automatically, and the chat service sends it as the `api-key` header when deleting. |
 
 **Why Qdrant:** it is open source, runs in one Docker container, has a good LangChain integration, and supports filtering, sparse vectors and quantization when they are needed later.
 
@@ -207,14 +207,14 @@ A **vector database** stores embeddings and quickly finds the ones closest to a 
 |---|---|
 | **Many collections do not scale well** | Each Qdrant collection has its own index and overhead. Qdrant's own guidance for many users is a single collection with a filter field. Thousands of conversations means thousands of collections. |
 | **Duplicates** | Uploading the same PDF twice in one conversation stores every chunk twice, so the top 5 results can contain the same text twice. |
-| **No API key** | Anyone who can reach the Qdrant port can read every uploaded document. |
+| **One key for everything** | The same API key can read, write and delete every collection. A leaked key exposes every uploaded document. |
 | **Cleanup can be missed** | The delete call is "fire and forget". If Qdrant is down at that moment, the collection stays forever. |
 
 ### What could be better
 
 - **One shared collection, filtered by conversation.** Store `conversationId`, `userId`, `fileName`, `fileHash` and `page` with each chunk, add a payload index on `conversationId`, and filter every search by it. Deleting a conversation then becomes "delete points where `conversationId` = X". This is Qdrant's recommended multi-tenant design.
 - **Skip duplicate files** by checking `fileHash` before ingestion.
-- **Use the API key** (`QDRANT_API_KEY`) in both the agent and chat services, and keep Qdrant on a private network.
+- **Limit what each key can do.** Qdrant Cloud supports keys limited to certain collections or to read-only access. Keep self-hosted Qdrant on a private network.
 - **Retry cleanup**, or run a nightly job that removes collections or points whose conversation no longer exists.
 - At large scale, turn on **quantization**, which stores compressed vectors and cuts memory use with little loss in accuracy.
 
@@ -385,7 +385,7 @@ Ordered by value for effort.
 | 6 | Build the evaluation set | Medium | High: makes every later change measurable |
 | 7 | Retrieve 20, rerank to 5 | Medium | High |
 | 8 | Hybrid (dense + keyword) search | Medium | Medium to high for names, codes and numbers |
-| 9 | One shared Qdrant collection filtered by `conversationId`, with an API key | Medium | High for scale and security |
+| 9 | One shared Qdrant collection filtered by `conversationId`, with limited API keys | Medium | High for scale and security |
 | 10 | Skip duplicate files by hash; reduce overlap; 768-dimension embeddings | Low | Medium: lower storage and cost |
 | 11 | OCR for scanned PDFs | Medium | High for users with scans |
 | 12 | Background ingestion with progress | Medium | Medium: faster first reply |
