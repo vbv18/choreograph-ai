@@ -1,6 +1,6 @@
 export const SESSION_TTL = 7 * 24 * 60 * 60; // in seconds
 export const AGENT_MEMORY_TTL = 24 * 60 * 60; // in seconds
-export const URL_EXPIRY = 24 * 60; // in minutes
+export const URL_EXPIRY = 24 * 60 * 60; // in seconds (S3 expiresIn)
 
 export const COOKIE_OPTIONS = {
   httpOnly: true,

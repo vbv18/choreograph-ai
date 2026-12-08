@@ -57,6 +57,7 @@ export async function visionAgent(state) {
     return {
       ...state,
       aiResponse: "Failed to analyze the image!",
+      failed: true,
     };
   } finally {
     for (const f of state.files || []) {

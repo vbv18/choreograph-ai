@@ -137,6 +137,7 @@ export async function codingAgent(state) {
       ...state,
       aiResponse,
       artifact: [],
+      failed: !response,
     };
   }
 }

@@ -35,7 +35,7 @@ export async function imageAgent(state) {
 # Image Generated Successfully.
 ![Generated Image](${downloadUrl})
 [DownLoad Image](${downloadUrl})
-_Link will expire in ${URL_EXPIRY / 60} hour(s)._
+_Link will expire in ${URL_EXPIRY / 3600} hour(s)._
     `,
     };
   } catch (error) {
@@ -48,6 +48,7 @@ _Link will expire in ${URL_EXPIRY / 60} hour(s)._
     return {
       ...state,
       aiResponse: "Failed to generate image!",
+      failed: true,
     };
   }
 }

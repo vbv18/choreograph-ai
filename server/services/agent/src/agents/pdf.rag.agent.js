@@ -10,7 +10,7 @@ export async function pdfRAG(state) {
       (f) => f.mimetype === "application/pdf",
     );
     const filePaths = pdfFiles.map((f) => f.path);
-    const store = await ingestPDF(filePaths);
+    const store = await ingestPDF(filePaths, `pdf-${state.conversationId}`);
     const context = await retrieveRelevantChunks(store, state.prompt);
 
     const llm = getModel("pdfRAG");
@@ -40,6 +40,7 @@ export async function pdfRAG(state) {
     return {
       ...state,
       aiResponse: "Failed to analyze pdf!",
+      failed: true,
     };
   } finally {
     (state.files || []).forEach((f) => {

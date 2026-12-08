@@ -7,6 +7,8 @@ import deductCredits from "../utils/deductCredits.js";
 import { uploadToS3, getFromS3 } from "../utils/s3.utils.js";
 import rateLimiter from "../config/rateLimiter.js";
 
+const AGENTS = ["auto", "chat", "coding", "image", "pdf", "pdfRAG", "ppt", "search", "vision"];
+
 export async function agent(req, res, next) {
   const { prompt, conversationId, agent: requestedAgent } = req.body;
 
@@ -30,12 +32,11 @@ export async function agent(req, res, next) {
       !prompt.trim() ||
       typeof conversationId !== "string" ||
       !conversationId.trim() ||
-      typeof requestedAgent !== "string" ||
-      !requestedAgent.trim()
+      !AGENTS.includes(requestedAgent)
     ) {
       return res.status(400).json({
         success: false,
-        message: "prompt, conversationId, and agent are required",
+        message: "prompt, conversationId, and a valid agent are required",
       });
     }
 
@@ -81,7 +82,7 @@ export async function agent(req, res, next) {
 
           await uploadToS3(s3FileName, buffer, file.mimetype);
 
-          const fileUrl = await getFromS3(s3FileName, 7 * 24 * 60);
+          const fileUrl = await getFromS3(s3FileName, 7 * 24 * 60 * 60);
 
           attachments.push({
             name: file.originalname,
@@ -155,14 +156,12 @@ export async function agent(req, res, next) {
       },
     );
 
-    // 9. Deduct credits
+    // 9. Deduct credits (only for a real answer; failed or empty replies are free)
 
-    const creditResult = await deductCredits(
-      userId,
-      selectedAgent,
-      prompt,
-      result,
-    );
+    const creditResult =
+      result?.failed || !rawResponse
+        ? null
+        : await deductCredits(userId, selectedAgent, prompt, result);
 
     // 10. Update Redis memory
 

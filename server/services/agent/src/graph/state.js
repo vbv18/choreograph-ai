@@ -9,4 +9,5 @@ export const AgentState = Annotation.Root({
   images: Annotation(),
   artifact: Annotation(),
   files: Annotation(),
+  failed: Annotation(),
 });

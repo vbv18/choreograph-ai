@@ -56,6 +56,7 @@ export async function chatAgent(state) {
     return {
       ...state,
       aiResponse: "Failed to generate response!",
+      failed: true,
     };
   }
 }

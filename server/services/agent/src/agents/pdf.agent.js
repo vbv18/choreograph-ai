@@ -27,7 +27,7 @@ export async function pdfAgent(state) {
 **${data.title}**
 
 [DownLoad PDF](${downloadUrl})
-_Link will expire in ${URL_EXPIRY / 60} hour(s)._
+_Link will expire in ${URL_EXPIRY / 3600} hour(s)._
     `,
     };
   } catch (error) {
@@ -40,6 +40,7 @@ _Link will expire in ${URL_EXPIRY / 60} hour(s)._
     return {
       ...state,
       aiResponse: "Failed to generate pdf!",
+      failed: true,
     };
   }
 }
