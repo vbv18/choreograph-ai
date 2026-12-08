@@ -114,6 +114,11 @@ export async function deleteConversation(req, res) {
       });
     }
 
+    // Drop the conversation's PDF vectors (pdf-<conversationId>); a missing collection is fine
+    fetch(`${process.env.QDRANT_URL}/collections/pdf-${conversationId}`, {
+      method: "DELETE",
+    }).catch((err) => console.error("[Qdrant-Cleanup-Error]", err.message));
+
     return res.status(200).json({
       message: "Conversation deleted successfully",
       conversationId,

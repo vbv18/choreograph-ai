@@ -3,7 +3,7 @@ import { PDFParse } from "pdf-parse";
 import textSplitter from "../config/text-splitter.js";
 import vectorStore from "../config/vectorDB.js";
 
-export async function ingestPDF(filePaths) {
+export async function ingestPDF(filePaths, collectionName) {
   try {
     const paths = Array.isArray(filePaths) ? filePaths : [filePaths];
     const textPromises = paths.map(async (fp) => {
@@ -17,10 +17,9 @@ export async function ingestPDF(filePaths) {
 
     const texts = await Promise.all(textPromises);
     const validTexts = texts.filter(Boolean);
-    if (!validTexts.length) return null;
-
-    const docs = await textSplitter.createDocuments(validTexts);
-    const collectionName = `pdf-${Date.now()}`;
+    const docs = validTexts.length
+      ? await textSplitter.createDocuments(validTexts)
+      : [];
 
     return await vectorStore(docs, collectionName);
   } catch (error) {
