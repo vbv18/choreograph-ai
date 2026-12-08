@@ -25,10 +25,12 @@ const userSchema = new mongoose.Schema(
     },
     credits: {
       type: Number,
+      default: 125,
       min: 0,
     },
     totalCredits: {
       type: Number,
+      default: 125,
       min: 0,
     },
     planExpiresAt: {

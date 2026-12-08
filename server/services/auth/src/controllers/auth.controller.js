@@ -6,6 +6,7 @@ import {
   findUserAndUpdatePlan,
   updateUserCredits,
   refundUserCredits,
+  resetExpiredPlan,
 } from "../repositories/user.repositories.js";
 import {
   deleteSession,
@@ -173,6 +174,10 @@ export async function deductCredits(req, res) {
         success: false,
         message: "Invalid User",
       });
+    }
+
+    if (user.planExpiresAt < new Date()) {
+      user = (await resetExpiredPlan(userId)) || user;
     }
 
     const requiredCredits = AGENT_COST[agent] || 1;

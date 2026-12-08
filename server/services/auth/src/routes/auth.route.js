@@ -17,7 +17,7 @@ router.patch(
   internalMiddleware,
   authController.refundCredits,
 );
+router.patch("/internal/payment", internalMiddleware, authController.updateUserPayment);
 router.use(authMiddleware);
-router.patch("/payment", authController.updateUserPayment);
 
 export default router;

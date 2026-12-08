@@ -80,9 +80,15 @@ export async function verifyPayment(req, res) {
       });
     }
 
-    await axios.patch(`${process.env.AUTH_SERVICE_URL}/payment`, {
-      userId: payment.userId,
-      planId: payment.planId,
+    const body = { userId: payment.userId, planId: payment.planId };
+    const timestamp = Date.now().toString();
+    const signature = crypto
+      .createHmac("sha256", process.env.INTERNAL_SERVICE_SECRET)
+      .update(`${timestamp}|${JSON.stringify(body)}`)
+      .digest("hex");
+
+    await axios.patch(`${process.env.AUTH_SERVICE_URL}/internal/payment`, body, {
+      headers: { "x-internal-timestamp": timestamp, "x-internal-signature": signature },
     });
 
     return res.status(200).json({

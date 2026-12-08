@@ -16,6 +16,7 @@ export async function findOneAndUpdatePayment(orderId, paymentId) {
   return await PaymentModel.findOneAndUpdate(
     {
       orderId,
+      status: "created", // only the first confirmation matches
     },
     {
       $set: {

@@ -60,6 +60,23 @@ export async function findUserAndUpdatePlan(userId, planId) {
   );
 }
 
+// Returns an expired account to the free plan; the date filter makes it apply once
+export async function resetExpiredPlan(userId) {
+  const { credits, validity } = PLANS.free;
+  return await UserModel.findOneAndUpdate(
+    { _id: userId, planExpiresAt: { $lt: new Date() } },
+    {
+      $set: {
+        planId: "free",
+        credits,
+        totalCredits: credits,
+        planExpiresAt: new Date(Date.now() + validity * 24 * 60 * 60 * 1000),
+      },
+    },
+    { returnDocument: "after" },
+  );
+}
+
 export async function updateUserCredits(userId, requiredCredits) {
   return await UserModel.findOneAndUpdate(
     {
