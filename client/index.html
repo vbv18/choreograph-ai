@@ -5,28 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- Primary Meta Tags -->
-    <title>Choreograph AI — Autonomous AI Agent Platform</title>
-    <meta
-      name="title"
-      content="Choreograph AI — Autonomous AI Agent Platform"
-    />
+    <title>Choreograph AI: AI Assistant for Code, Docs, Images and Search</title>
     <meta
       name="description"
-      content="Choreograph AI is an intelligent platform to build, orchestrate, and collaborate with autonomous AI agents. Streamline complex workflows with advanced multi-agent architecture."
+      content="One chat, eight AI specialists. Write code, search the web, create images, PDFs and slide decks, and ask questions about your own PDFs and photos."
     />
-    <meta
-      name="keywords"
-      content="Choreograph AI, Choreograph, AI agents, autonomous agents, multi-agent systems, agent orchestration, AI workflows, LLM agents"
-    />
-    <meta name="author" content="Choreograph AI" />
-    <meta name="robots" content="index, follow" />
-    <meta
-      name="googlebot"
-      content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
-    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
 
-    <!-- Canonical URL -->
-    <link rel="canonical" href="https://choreograph.ai/" />
+    <!-- Add once the site has a public domain (must be absolute URLs):
+    <link rel="canonical" href="https://your-domain.com/" />
+    <meta property="og:url" content="https://your-domain.com/" />
+    -->
 
     <!-- Theme & Color Scheme -->
     <meta name="color-scheme" content="dark" />
@@ -34,55 +23,52 @@
 
     <!-- Open Graph / Facebook / LinkedIn -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="/" />
+    <meta property="og:site_name" content="Choreograph AI" />
+    <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
-      content="Choreograph AI — Autonomous AI Agent Platform"
+      content="Choreograph AI: One Chat, Eight AI Specialists"
     />
     <meta
       property="og:description"
-      content="Choreograph AI is an intelligent platform to build, orchestrate, and collaborate with autonomous AI agents. Streamline complex workflows with advanced multi-agent architecture."
+      content="Write code, search the web, create images, PDFs and slide decks, and ask questions about your own PDFs and photos, all from one chat."
     />
-    <meta property="og:site_name" content="Choreograph AI" />
-    <meta property="og:locale" content="en_US" />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content="summary" />
     <meta
       name="twitter:title"
-      content="Choreograph AI — Autonomous AI Agent Platform"
+      content="Choreograph AI: One Chat, Eight AI Specialists"
     />
     <meta
       name="twitter:description"
-      content="Choreograph AI is an intelligent platform to build, orchestrate, and collaborate with autonomous AI agents. Streamline complex workflows with advanced multi-agent architecture."
+      content="Write code, search the web, create images, PDFs and slide decks, and ask questions about your own PDFs and photos, all from one chat."
     />
 
-    <!-- Mobile & PWA Enhancements -->
+    <!-- Mobile -->
     <meta name="application-name" content="Choreograph AI" />
     <meta name="apple-mobile-web-app-title" content="Choreograph" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
 
-    <!-- Favicon (User will provide custom icon later) -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <!-- Structured Data (JSON-LD) for Search Engines -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
+        "@type": "WebApplication",
         "name": "Choreograph AI",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "All",
-        "description": "An intelligent platform to build, orchestrate, and collaborate with autonomous AI agents.",
+        "applicationCategory": "ProductivityApplication",
+        "operatingSystem": "Web",
+        "description": "An AI assistant that routes each request to a specialist agent for chat, coding, web search, images, PDFs, slide decks, PDF questions and image analysis.",
         "offers": {
           "@type": "Offer",
           "price": "0",
-          "priceCurrency": "USD"
+          "priceCurrency": "INR"
         }
       }
     </script>
@@ -90,8 +76,11 @@
 
   <body>
     <div id="root"></div>
-    <noscript>You need to enable JavaScript to run Choreograph AI.</noscript>
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <noscript>
+      Choreograph AI is an AI assistant for code, web search, images, PDFs and
+      slide decks. Please enable JavaScript to use it.
+    </noscript>
+    <script async src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
