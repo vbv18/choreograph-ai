@@ -157,7 +157,8 @@ Copy each `.env.example` to `.env` in the same folder and fill in the values. Th
 - `INTERNAL_SERVICE_SECRET` must be the same in the auth, agent and billing services.
 - `QDRANT_URL` is needed by the agent and chat services.
 - Add `VITE_RAZORPAY_KEY_ID` to `client/.env` to open the payment window.
-- Save your Firebase service account file as `server/services/auth/serviceAccountKey.json`. Git ignores it.
+- **Add your own Firebase service account key.** The repo doesn't include one, and the auth service won't start without it. In the [Firebase console](https://console.firebase.google.com/), open your project, go to **Project settings → Service accounts → Generate new private key**, and save the downloaded file as `server/services/auth/serviceAccountKey.json`. Git ignores this file. Never commit it.
+- Point the website at the same Firebase project. Put its web API key in `VITE_FIREBASE_API_KEY` in `client/.env`. Then replace the other values in `firebaseConfig` in `client/src/utils/firebase.js` (`authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`) with the ones from **Project settings → General → Your apps**. Also turn on **Google** under **Authentication → Sign-in method**.
 
 **3. Start Redis and Qdrant**
 
