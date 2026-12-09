@@ -120,8 +120,15 @@ export async function deleteConversation(req, res) {
       headers: { "api-key": process.env.QDRANT_API_KEY ?? "" },
     })
       // fetch only rejects on network errors, so log 401/403/5xx replies too
-      .then((r) => r.ok || r.status === 404 || console.error("[Qdrant-Cleanup-Error] HTTP", r.status))
-      .catch((err) => console.error("[Qdrant-Cleanup-Error]", err.cause?.code ?? err.message));
+      .then(
+        (r) =>
+          r.ok ||
+          r.status === 404 ||
+          console.error("[Qdrant-Cleanup-Error] HTTP", r.status),
+      )
+      .catch((err) =>
+        console.error("[Qdrant-Cleanup-Error]", err.cause?.code ?? err.message),
+      );
 
     return res.status(200).json({
       message: "Conversation deleted successfully",

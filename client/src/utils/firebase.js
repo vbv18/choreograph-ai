@@ -11,7 +11,7 @@ const firebaseConfig = {
   projectId: "agentforge-92fdc",
   storageBucket: "agentforge-92fdc.firebasestorage.app",
   messagingSenderId: "442806675623",
-  appId: "1:442806675623:web:eb0d2c1858ddcdb0b51382"
+  appId: "1:442806675623:web:eb0d2c1858ddcdb0b51382",
 };
 
 // Initialize Firebase

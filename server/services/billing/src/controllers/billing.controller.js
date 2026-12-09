@@ -87,9 +87,16 @@ export async function verifyPayment(req, res) {
       .update(`${timestamp}|${JSON.stringify(body)}`)
       .digest("hex");
 
-    await axios.patch(`${process.env.AUTH_SERVICE_URL}/internal/payment`, body, {
-      headers: { "x-internal-timestamp": timestamp, "x-internal-signature": signature },
-    });
+    await axios.patch(
+      `${process.env.AUTH_SERVICE_URL}/internal/payment`,
+      body,
+      {
+        headers: {
+          "x-internal-timestamp": timestamp,
+          "x-internal-signature": signature,
+        },
+      },
+    );
 
     return res.status(200).json({
       success: true,

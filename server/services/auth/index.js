@@ -19,6 +19,9 @@ app.listen(port, () => {
   console.log(`Auth Service is running on port ${port}`);
   connectDatabase().then(() =>
     // Backfill users created before the 125-credit default existed
-    UserModel.updateMany({ credits: null }, { $set: { credits: 125, totalCredits: 125 } }),
+    UserModel.updateMany(
+      { credits: null },
+      { $set: { credits: 125, totalCredits: 125 } },
+    ),
   );
 });

@@ -39,12 +39,13 @@ export default function Nav() {
         <button
           onClick={() => dispatch(toggleArtifactOpen())}
           title={isArtifactOpen ? "Close Artifacts" : "Open Artifacts"}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer border ${hasArtifacts
-            ? isArtifactOpen
-              ? "bg-indigo-500/15 text-indigo-300 border-indigo-500/30"
-              : "bg-white/[0.04] text-slate-300 hover:text-white border-white/[0.08] hover:border-indigo-500/30"
-            : "bg-white/[0.02] text-slate-400 hover:text-slate-200 border-white/[0.06]"
-            }`}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer border ${
+            hasArtifacts
+              ? isArtifactOpen
+                ? "bg-indigo-500/15 text-indigo-300 border-indigo-500/30"
+                : "bg-white/[0.04] text-slate-300 hover:text-white border-white/[0.08] hover:border-indigo-500/30"
+              : "bg-white/[0.02] text-slate-400 hover:text-slate-200 border-white/[0.06]"
+          }`}
         >
           <Code2
             size={13}

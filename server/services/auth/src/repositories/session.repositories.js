@@ -28,7 +28,9 @@ export async function setSession(userId, sessionId, user) {
 }
 
 export async function deleteSession(sessionId) {
-  const { userId } = JSON.parse((await redis.get(`session-${sessionId}`)) || "{}");
+  const { userId } = JSON.parse(
+    (await redis.get(`session-${sessionId}`)) || "{}",
+  );
   await redis.del(`session-${sessionId}`);
   // Drop the user -> session pointer too, or setSession() would revive this session
   if (userId && (await getSessionByUserId(userId)) === sessionId) {
