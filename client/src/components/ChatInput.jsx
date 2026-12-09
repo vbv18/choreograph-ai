@@ -1,5 +1,6 @@
 import {
   Mic,
+  MicOff,
   Paperclip,
   Send,
   LoaderCircle,
@@ -47,6 +48,52 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
   const lastConsumedPrompt = useRef(null);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const fileRef = useRef();
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef(null);
+
+  useEffect(() => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    const recognition = new SpeechRecognition();
+    recognition.lan = "en-US";
+    recognition.interimResults = true;
+    recognition.continuous = true;
+
+    recognition.onresult = (event) => {
+      let transcript = "";
+
+      for (
+        let index = event.resultIndex;
+        index < event.results.length;
+        index++
+      ) {
+        transcript += event.results[index][0].transcript;
+      }
+
+      setValue(transcript);
+    };
+
+    recognition.onend = () => {
+      setListening(false);
+    };
+
+    recognitionRef.current = recognition;
+  }, []);
+
+  function toggleMic() {
+    if (!recognitionRef.current) {
+      alert("Speech recognition not supported.");
+    }
+    if (listening) {
+      recognitionRef.current.stop();
+      setListening(false);
+    } else {
+      recognitionRef.current.start();
+      setListening(true);
+    }
+  }
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -174,7 +221,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
       setValue(prompt);
       setErrorMessage(
         error?.response?.data?.message ||
-        "Unable to send message. Please ensure backend services are running.",
+          "Unable to send message. Please ensure backend services are running.",
       );
     } finally {
       dispatch(setIsLoading(false));
@@ -229,7 +276,8 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
     },
   ];
 
-  const currentAgentObj = agents.find((a) => a.id === selectedAgent) || agents[0];
+  const currentAgentObj =
+    agents.find((a) => a.id === selectedAgent) || agents[0];
   const CurrentAgentIcon = currentAgentObj.icon;
 
   return (
@@ -361,16 +409,18 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
                         text-left text-xs font-medium
                         transition-all duration-150
                         cursor-pointer
-                        ${isActive
-                          ? "bg-indigo-500/20 text-indigo-300 border border-indigo-400/30"
-                          : "text-slate-300 border border-transparent hover:bg-white/[0.07] active:bg-white/[0.1]"
+                        ${
+                          isActive
+                            ? "bg-indigo-500/20 text-indigo-300 border border-indigo-400/30"
+                            : "text-slate-300 border border-transparent hover:bg-white/[0.07] active:bg-white/[0.1]"
                         }
                       `}
                     >
                       <Icon
                         size={16}
-                        className={`shrink-0 ${isActive ? "text-indigo-400" : "text-slate-400"
-                          }`}
+                        className={`shrink-0 ${
+                          isActive ? "text-indigo-400" : "text-slate-400"
+                        }`}
                       />
 
                       <span className="truncate">{agent.label}</span>
@@ -388,7 +438,6 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
           )}
         </div>
 
-
         {/* Desktop / tablet agent pills (>= md) */}
         <div className="hidden md:flex w-full gap-2 flex-wrap items-center">
           {agents.map((agent) => {
@@ -402,9 +451,10 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
                   flex-shrink-0 inline-flex items-center gap-2
                   px-3.5 py-2 rounded-xl text-xs font-semibold
                   border transition-all duration-200 cursor-pointer
-                  ${isActive
-                    ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white border-transparent shadow-md shadow-indigo-500/20"
-                    : "bg-white/[0.03] text-slate-400 border-white/[0.07] hover:bg-white/[0.08] hover:text-white"
+                  ${
+                    isActive
+                      ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white border-transparent shadow-md shadow-indigo-500/20"
+                      : "bg-white/[0.03] text-slate-400 border-white/[0.07] hover:bg-white/[0.08] hover:text-white"
                   }
                 `}
                 onClick={() => setSelectedAgent(agent.id)}
@@ -460,13 +510,15 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
             </button>
             {/* MicroPhone Button */}
             <button
+              onClick={toggleMic}
               type="button"
               title="Voice input"
               aria-label="Voice input"
               disabled={isLoading}
-              className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-slate-300 hover:bg-white/[0.05] border border-transparent hover:border-white/[0.06] transition-all duration-150 cursor-pointer"
+              className={`flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-150 cursor-pointer 
+              ${listening ? "bg-red-500 text-white" : "text-slate-600 hover:bg-white/[0.05]"}`}
             >
-              <Mic size={15} />
+              {listening ? <Mic size={16} /> : <MicOff size={16} />}
             </button>
           </div>
 
@@ -476,10 +528,11 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
             aria-label={isLoading ? "Sending message" : "Send message"}
             disabled={!value.trim() || isLoading}
             onClick={handleSendMessage}
-            className={`flex items-center justify-center w-8 h-8 rounded-lg border-none transition-all duration-150 ${value.trim() && !isLoading
-              ? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white cursor-pointer"
-              : "bg-white/[0.05] text-slate-600 cursor-not-allowed"
-              }`}
+            className={`flex items-center justify-center w-8 h-8 rounded-lg border-none transition-all duration-150 ${
+              value.trim() && !isLoading
+                ? "bg-linear-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white cursor-pointer"
+                : "bg-white/[0.05] text-slate-600 cursor-not-allowed"
+            }`}
           >
             {isLoading ? (
               <LoaderCircle size={16} className="animate-spin" />
