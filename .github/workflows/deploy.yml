@@ -1,0 +1,160 @@
+name: Choreograph AI Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+
+# Queue deploys instead of running two at once.
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Lint client
+        working-directory: client
+        run: |
+          npm ci
+          npm run lint
+
+      - name: Lint server
+        working-directory: server
+        run: |
+          npm ci
+          npm run lint
+
+  deploy-server:
+    needs: lint
+    runs-on: ubuntu-latest
+    strategy:
+      # One failing service shouldn't cancel the others mid-push.
+      fail-fast: false
+      matrix:
+        include:
+          - image: gateway
+            dockerfile: server/gateway/Dockerfile
+            ecs_service: GATEWAY_SERVICE
+          - image: auth-service
+            dockerfile: server/services/auth/Dockerfile
+            ecs_service: AUTH_SERVICE
+          - image: chat-service
+            dockerfile: server/services/chat/Dockerfile
+            ecs_service: CHAT_SERVICE
+          - image: agent-service
+            dockerfile: server/services/agent/Dockerfile
+            ecs_service: AGENT_SERVICE
+          - image: billing-service
+            dockerfile: server/services/billing/Dockerfile
+            ecs_service: BILLING_SERVICE
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: AWS configure
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Login to ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # serviceAccountKey.json is gitignored, so the checkout does not have it.
+      # Recreate it from a secret, or the auth image crashes on start.
+      - name: Write Firebase service account key
+        if: matrix.image == 'auth-service'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "::error::FIREBASE_SERVICE_ACCOUNT secret is not set"; exit 1; fi
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > server/services/auth/serviceAccountKey.json
+
+      - name: Build, tag and push ${{ matrix.image }}
+        env:
+          REPO: ${{ steps.login-ecr.outputs.registry }}/${{ matrix.image }}
+        run: |
+          docker build \
+            -f ${{ matrix.dockerfile }} \
+            -t $REPO:${{ github.sha }} \
+            -t $REPO:latest \
+            server
+          docker push $REPO:${{ github.sha }}
+          docker push $REPO:latest
+
+      - name: Deploy ${{ matrix.image }}
+        run: |
+          aws ecs update-service \
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --service ${{ secrets[matrix.ecs_service] }} \
+            --force-new-deployment
+
+      # Fail the job (and skip the frontend) if the new tasks never become healthy.
+      - name: Wait for ${{ matrix.image }} to be stable
+        run: |
+          aws ecs wait services-stable \
+            --cluster ${{ secrets.ECS_CLUSTER }} \
+            --services ${{ secrets[matrix.ecs_service] }}
+
+  deploy-client:
+    needs: [lint, deploy-server]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Build Frontend
+        working-directory: client
+        # Vite writes these into the bundle at build time; they are public, so stored as repo Variables.
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_RAZORPAY_KEY_ID: ${{ vars.VITE_RAZORPAY_KEY_ID }}
+        run: |
+          for v in VITE_API_URL VITE_FIREBASE_API_KEY VITE_RAZORPAY_KEY_ID; do
+            if [ -z "${!v}" ]; then echo "::error::$v is not set in repo Variables"; exit 1; fi
+          done
+          npm ci
+          npm run build
+
+      - name: AWS configure
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Upload to S3
+        run: |
+          aws s3 sync \
+          client/dist \
+          s3://${{secrets.S3_BUCKET}} \
+          --delete
+
+      - name: Invalidate CloudFront
+        run: |
+          aws cloudfront create-invalidation \
+          --distribution-id ${{secrets.CLOUDFRONT_DISTRIBUTION_ID}} \
+          --paths "/*"
