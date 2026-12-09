@@ -8,7 +8,9 @@
 ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-vector%20search-DC244C)
-![AWS S3](https://img.shields.io/badge/AWS-S3-FF9900?logo=amazonaws&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS-ECS%20%7C%20ECR%20%7C%20S3%20%7C%20CloudFront-FF9900?logo=amazonaws&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
 ![Razorpay](https://img.shields.io/badge/Razorpay-payments-0C2451?logo=razorpay&logoColor=white)
 
 ---
@@ -22,6 +24,7 @@
 | **AI work** | LangGraph agent graph, PDF search with embeddings (RAG), image understanding, backup models |
 | **Product features** | Google sign-in, saved conversations, a credit system, request limits and Razorpay payments |
 | **Engineering focus** | Service design, security, safe handling of money, and clear failure behaviour |
+| **Deployment** | Docker containers on AWS ECS Fargate behind a load balancer, website on S3 + CloudFront, released by GitHub Actions on every push |
 
 ## The problem it solves
 
@@ -97,6 +100,8 @@ The browser talks only to the **gateway**, which checks the login and forwards e
 | Files | AWS S3 | Private storage with temporary download links |
 | Sign-in | Firebase Auth | Google handles passwords; the app never stores one |
 | Payments | Razorpay | Indian rupee payments; card details never reach the app |
+| Hosting | Docker, AWS ECR, ECS Fargate, ALB, ElastiCache, S3, CloudFront | Each service scales and restarts on its own, with no servers to manage |
+| CI/CD | GitHub Actions | Lint, build five images, redeploy and publish the website on every push to `main` |
 
 The [architecture guide](docs/ARCHITECTURE.md) explains each decision, with the alternatives considered and the downsides accepted.
 
@@ -104,6 +109,7 @@ The [architecture guide](docs/ARCHITECTURE.md) explains each decision, with the 
 
 ```text
 choreograph-ai/
+├── .github/workflows/      Deploy pipeline (GitHub Actions)
 ├── client/                 React app
 │   └── src/
 │       ├── components/     Chat, sidebar, code panel, billing
@@ -111,7 +117,7 @@ choreograph-ai/
 │       ├── pages/          Login, home, not found
 │       └── redux/          Shared data: user, conversations, messages
 ├── server/
-│   ├── gateway/            Single entry point for the browser
+│   ├── gateway/            Single entry point for the browser (each part has a Dockerfile)
 │   ├── shared/             Redis connection and login check
 │   ├── services/
 │   │   ├── auth/           Users, sessions, credits, plans
@@ -119,8 +125,9 @@ choreograph-ai/
 │   │   ├── agent/          Router and AI agents
 │   │   ├── billing/        Razorpay payments
 │   │   └── lib/            Plans, prices, limits and AI instructions
-│   └── docker-compose.yml  Redis
-└── docs/                   Architecture, flows, API, known issues
+│   ├── docker-compose.yml  Redis for local development
+│   └── .dockerignore       Keeps node_modules and .env out of images
+└── docs/                   Architecture, flows, API, RAG, deployment, known issues
 ```
 
 ## Run it locally
@@ -168,6 +175,25 @@ npm --prefix client run dev   # the website
 
 Open `http://localhost:5173`.
 
+## Deployment
+
+```mermaid
+flowchart LR
+    U["Browser"] --> F["CloudFront + S3: React app"]
+    U --> CF["CloudFront: HTTPS"] --> ALB["Load balancer"]
+    ALB --> G["Gateway"]
+    subgraph ECS["AWS ECS Fargate"]
+      G --> S["Auth, Chat, Agent, Billing"]
+    end
+    S --> R[("ElastiCache Redis")]
+```
+
+- **Backend:** each of the five backend parts is a Docker image in **ECR**, run as its own **ECS Fargate** service. The services find each other by name with ECS Service Connect (`http://auth:8001`). Only the gateway is reachable from the load balancer; firewall rules keep the other four private.
+- **Frontend:** the Vite build is stored in **S3** and served by **CloudFront**. A second CloudFront distribution gives the backend an HTTPS address.
+- **CI/CD:** every push to `main` runs [`deploy.yml`](.github/workflows/deploy.yml). It lints, then builds and pushes the five images in parallel and redeploys each ECS service, waiting until each is healthy. Finally it builds the website, uploads it to S3 and clears the CloudFront cache.
+
+The [deployment guide](docs/DEPLOYMENT.md) covers the full AWS setup, where every setting lives, and common problems.
+
 ## Status
 
 All main features work end to end, including credits, payments, plan expiry, uploads and PDF follow-up questions. The project is still in development. Replies arrive all at once rather than word by word, there are no automated tests yet, and two security gaps between services remain open.
@@ -180,4 +206,5 @@ The [known issues](docs/ISSUES.md) page lists each open gap with its cause and p
 2. [Flows](docs/FLOW.md): what happens, step by step, when a user does something.
 3. [API](docs/API.md): the requests the backend accepts.
 4. [PDF RAG](docs/RAG.md): chunking, embeddings, vector search and retrieval, with an improvement plan.
-5. [Known issues](docs/ISSUES.md): open gaps, recent fixes and planned improvements.
+5. [Deployment](docs/DEPLOYMENT.md): Docker, AWS (ECR, ECS, ALB, ElastiCache, S3, CloudFront) and the CI/CD pipeline.
+6. [Known issues](docs/ISSUES.md): open gaps, recent fixes and planned improvements.

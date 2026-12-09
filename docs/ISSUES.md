@@ -2,7 +2,7 @@
 
 This page lists what does not work yet, what could be safer and what would be built next. Each issue explains the effect, the cause and the planned fix.
 
-**Last checked against the code:** 8 December 2026
+**Last checked against the code:** 9 December 2026
 
 | Group | Meaning |
 |---|---|
@@ -20,11 +20,27 @@ This page lists what does not work yet, what could be safer and what would be bu
 - **Cause:** `server/docker-compose.yml` defines only Redis. Each service has a Dockerfile, but Compose does not use them.
 - **Fix:** add each service with an `env_file` entry, and add MongoDB and Qdrant containers.
 
+### The gateway has no health check route
+
+- **Effect:** on AWS, the load balancer's health check on `/` gets a `404`. Unless the target group accepts 404, every gateway task is marked unhealthy and replaced.
+- **Fix:** add `GET /health` returning `200` to `server/gateway/index.js`, and point the target group at it. See [Deployment](DEPLOYMENT.md#step-3-network-firewalls-and-load-balancer).
+
+### Deployment secrets are stored as plain text (security)
+
+- **Effect:** API keys, `MONGO_URI` and `INTERNAL_SERVICE_SECRET` are visible to anyone who can read the ECS task definitions. The Firebase key is copied into the auth image.
+- **Fix:** move them to AWS Secrets Manager and reference them from the task definitions. Give the agent service an IAM task role for S3 instead of access keys.
+
+### Sign-in depends on cross-site cookies
+
+- **Effect:** the website and the API have different `cloudfront.net` addresses. Browsers that block cross-site cookies, such as Safari, drop the session cookie.
+- **Fix:** serve both from one domain you own, for example `app.example.com` and `api.example.com`.
+
 ### Services trust the user ID header (security)
 
 - **Effect:** someone who can reach a service directly could pretend to be another user.
 - **Cause:** only the gateway checks the login, and each service listens on its own port.
-- **Fix:** keep the services on a private network, and sign the user ID so each service can check it.
+- **Today:** on AWS, the `ecs-sg` security group lets only other containers reach ports 8001–8004.
+- **Fix:** move the services to private subnets, and sign the user ID so each service can check it.
 
 ### Saving a message does not check the owner (security)
 
@@ -85,6 +101,8 @@ This page lists what does not work yet, what could be safer and what would be bu
 | Download links expired after 24 minutes | The expiry was in minutes, while S3 expects seconds | All expiry values are now in seconds |
 | Replies appeared in the wrong conversation | The website showed the reply in whichever conversation was open | A reply is shown only if its own conversation is still open |
 | Uploaded PDF data was never removed | Every question created a new Qdrant collection | One collection per conversation, reused for follow-ups and deleted with the conversation |
+| No way to deploy | Everything ran only on a laptop | Dockerfiles for each part, AWS deployment on ECS and S3 + CloudFront, and a GitHub Actions pipeline ([guide](DEPLOYMENT.md)) |
+| The microphone button did nothing | Voice input was never built | The browser's speech recognition now types what the user says into the chat box |
 | Plans did not expire | The end date was saved but never checked | Expired accounts return to the free plan before credits are taken |
 
 ---
@@ -99,7 +117,6 @@ This page lists what does not work yet, what could be safer and what would be bu
 | **Background jobs** | Long tasks keep running without holding the connection open |
 | **Request tracking** | One ID follows a request through every service, which makes errors easier to find |
 | **Health checks** | The system can notice and restart a broken service |
-| **Voice input** | The microphone button is visible but does nothing yet |
 | **Live code preview** | Users could run generated code safely in the browser |
 
 ## Suggested order of work
