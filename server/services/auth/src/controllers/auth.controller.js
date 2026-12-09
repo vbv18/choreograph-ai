@@ -156,7 +156,7 @@ export async function updateUserPayment(req, res) {
 
 export async function deductCredits(req, res) {
   try {
-    const { userId, agent, HumanMessage, AIMessage } = req.body;
+    const { userId, agent } = req.body;
 
     if (!userId || !agent) {
       return res.status(400).json({
@@ -231,7 +231,7 @@ export async function deductCredits(req, res) {
 
 export async function refundCredits(req, res) {
   try {
-    const { userId, credits, HumanMessage, AIMessage } = req.body;
+    const { userId, credits } = req.body;
 
     if (!userId || !Number.isInteger(credits) || credits <= 0) {
       return res.status(400).json({

@@ -7,7 +7,17 @@ import deductCredits from "../utils/deductCredits.js";
 import { uploadToS3, getFromS3 } from "../utils/s3.utils.js";
 import rateLimiter from "../config/rateLimiter.js";
 
-const AGENTS = ["auto", "chat", "coding", "image", "pdf", "pdfRAG", "ppt", "search", "vision"];
+const AGENTS = [
+  "auto",
+  "chat",
+  "coding",
+  "image",
+  "pdf",
+  "pdfRAG",
+  "ppt",
+  "search",
+  "vision",
+];
 
 export async function agent(req, res, next) {
   const { prompt, conversationId, agent: requestedAgent } = req.body;
@@ -92,7 +102,9 @@ export async function agent(req, res, next) {
         } catch (uploadError) {
           console.error("[Attachment-Upload-Error]", uploadError.message);
 
-          throw new Error(`Failed to upload attachment: ${file.originalname}`);
+          throw new Error(`Failed to upload attachment: ${file.originalname}`, {
+            cause: uploadError,
+          });
         }
       }
     }

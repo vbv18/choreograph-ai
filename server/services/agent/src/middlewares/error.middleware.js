@@ -1,4 +1,4 @@
-export default function errorMiddleware(error, req, res, next) {
+export default function errorMiddleware(error, req, res, _next) {
   const statusCode =
     error?.status || error?.statusCode || error?.response?.status || 500;
   const errorData = error?.data || error?.response?.data;

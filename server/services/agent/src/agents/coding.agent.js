@@ -12,13 +12,17 @@ function extractJson(text) {
   const trimmed = text.trim();
   try {
     return JSON.parse(trimmed);
-  } catch {}
+  } catch {
+    // Not valid JSON in this form; fall through to the next strategy.
+  }
 
   const match = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
   if (match?.[1]) {
     try {
       return JSON.parse(match[1].trim());
-    } catch {}
+    } catch {
+      // Not valid JSON in this form; fall through to the next strategy.
+    }
   }
 
   const firstBrace = trimmed.indexOf("{");
@@ -26,7 +30,9 @@ function extractJson(text) {
   if (firstBrace !== -1 && lastBrace > firstBrace) {
     try {
       return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
-    } catch {}
+    } catch {
+      // Not valid JSON in this form; fall through to the next strategy.
+    }
   }
   return null;
 }

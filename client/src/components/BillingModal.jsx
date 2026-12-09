@@ -52,7 +52,9 @@ export default function BillingModal({ open, onClose }) {
 
       const razorpay = new window.Razorpay(options);
       razorpay.open();
-    } catch (error) {}
+    } catch (error) {
+      console.error("[Plan-Purchase Error]", error.message);
+    }
   }
 
   return (
