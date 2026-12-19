@@ -106,7 +106,7 @@ export async function codingAgent(state) {
     }
   } else {
     const llm = getModel("code_review");
-    const systemPrompt = getSystemPrompt("code_review", state.prompt);
+    const systemPrompt = getSystemPrompt("code_review"); // the prompt is sent as the user message
     const history = (await getMemory(state.conversationId)) || [];
     const messages = [new SystemMessage(systemPrompt)];
 
