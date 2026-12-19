@@ -28,6 +28,7 @@ import {
 } from "../redux/conversationSlice.js";
 import {
   addMessage,
+  appendToLastMessage,
   setArtifacts,
   setIsLoading,
 } from "../redux/messageSlice.js";
@@ -178,7 +179,11 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
       setSelectedFiles([]);
       if (fileRef.current) fileRef.current.value = "";
 
-      const data = await sendMessage(formData);
+      const data = await sendMessage(formData, (token) => {
+        const openId = store.getState().conversation.selectedConversation?._id;
+        if (openId !== currentConv._id) return;
+        dispatch(appendToLastMessage(token));
+      });
 
       dispatch(setIsLoading(false));
 

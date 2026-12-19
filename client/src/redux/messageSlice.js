@@ -18,8 +18,23 @@ const messageSlice = createSlice({
       );
     },
     addMessage: (state, action) => {
-      if (action.payload) {
-        state.messages.push(action.payload);
+      if (!action.payload) return;
+      // The final reply replaces the draft built from streamed tokens
+      if (state.messages.at(-1)?.streaming) state.messages.pop();
+      state.messages.push(action.payload);
+    },
+    appendToLastMessage: (state, action) => {
+      const token = action.payload;
+      const lastMessage = state.messages.at(-1);
+
+      if (lastMessage?.role === "assistant" && lastMessage.streaming) {
+        lastMessage.content += token;
+      } else {
+        state.messages.push({
+          role: "assistant",
+          content: token,
+          streaming: true,
+        });
       }
     },
     setArtifacts: (state, action) => {
@@ -57,6 +72,7 @@ const messageSlice = createSlice({
 export const {
   setMessages,
   addMessage,
+  appendToLastMessage,
   setArtifacts,
   toggleArtifactOpen,
   setArtifactOpen,

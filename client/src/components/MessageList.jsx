@@ -12,6 +12,7 @@ export default function MessageList({ onSelectPrompt }) {
   const messagesEndRef = useRef(null);
 
   const hasMessages = Array.isArray(messages) && messages.length > 0;
+  const lastContent = messages?.at(-1)?.content; // follow streamed tokens
 
   useEffect(() => {
     requestAnimationFrame(() => {
@@ -20,7 +21,7 @@ export default function MessageList({ onSelectPrompt }) {
         block: "end",
       });
     });
-  }, [messages?.length, isLoading]);
+  }, [messages?.length, lastContent, isLoading]);
 
   return (
     <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-0">
@@ -71,7 +72,7 @@ export default function MessageList({ onSelectPrompt }) {
             />
           ))}
 
-          {isLoading && (
+          {isLoading && !messages.at(-1)?.streaming && (
             <div className="flex justify-center">
               <LoadingAnimation />
             </div>
