@@ -38,7 +38,7 @@ export async function visionAgent(state) {
       }),
     ];
 
-    const response = await llm.invoke(messages);
+    const response = await llm.invoke(messages, { tags: ["stream"] });
 
     return {
       ...state,

@@ -127,12 +127,27 @@ export async function agent(req, res, next) {
 
     // 6. Execute selected agent
 
-    const result = await graph.invoke({
+    // Tokens from LLM calls tagged "stream" go out as NDJSON lines; the
+    // final line (step 11) carries the full payload.
+    res.setHeader("Content-Type", "application/x-ndjson");
+    let result;
+    const input = {
       prompt: prompt.trim(),
       conversationId,
       agent: selectedAgent,
       files: req.files || [],
-    });
+    };
+    for await (const [mode, chunk] of await graph.stream(input, {
+      streamMode: ["messages", "values"],
+    })) {
+      if (mode === "values") result = chunk;
+      else if (
+        chunk[1].tags?.includes("stream") &&
+        typeof chunk[0].content === "string" &&
+        chunk[0].content
+      )
+        res.write(JSON.stringify({ token: chunk[0].content }) + "\n");
+    }
 
     // 7. Normalize AI response
 
@@ -194,14 +209,16 @@ export async function agent(req, res, next) {
 
     // 11. Send response
 
-    return res.status(200).json({
-      success: true,
-      message: "Agent Response",
-      answer: aiResponse,
-      images,
-      artifacts,
-      credits: creditResult?.credits,
-    });
+    return res.end(
+      JSON.stringify({
+        success: true,
+        message: "Agent Response",
+        answer: aiResponse,
+        images,
+        artifacts,
+        credits: creditResult?.credits,
+      }),
+    );
   } catch (error) {
     return next(error);
   } finally {

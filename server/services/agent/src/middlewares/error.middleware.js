@@ -11,6 +11,11 @@ export default function errorMiddleware(error, req, res, _next) {
     data: errorData,
   });
 
+  // Mid-stream: status is already sent, so report the error as the last line
+  if (res.headersSent) {
+    return res.end(JSON.stringify({ success: false, message: clientMessage }));
+  }
+
   return res.status(statusCode).json({
     status: false,
     message: clientMessage,

@@ -125,7 +125,7 @@ export async function codingAgent(state) {
 
     let response;
     try {
-      response = await llm.invoke(messages);
+      response = await llm.invoke(messages, { tags: ["stream"] });
     } catch (error) {
       console.error("[Code-Review-Agent Error] LLM failed", {
         status: error.response?.status,

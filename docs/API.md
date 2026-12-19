@@ -163,7 +163,7 @@ The gateway passes uploads straight through to the agent service without holding
 
 **Download links** in the answer last 24 hours. Links to uploaded files last 7 days.
 
-**Reply**
+**Reply** is sent as NDJSON (`application/x-ndjson`), one JSON object per line. The chat, code review, PDF question and image analysis agents first send their text as it is written, one `{"token": "..."}` line per piece. The last line is the full reply below. If something fails after text has started, the last line is `{"success": false, "message": "..."}` and the status stays `200`. Errors before any text, such as `400` or `429`, are plain JSON with their usual status.
 
 ```json
 {
@@ -251,4 +251,4 @@ The auth service refuses a request if its signature is wrong or it is more than 
 - **One request for all agents.** The website sends every message to `/agent/chat` and names the agent. A new agent does not need a new address.
 - **A version in the address.** `/api/v1` allows a future `v2` to change the rules without breaking older clients.
 - **`404` for another user's conversation.** This does not reveal whether the conversation exists.
-- **One full reply.** The server answers once the work is finished. This is simple, but the user waits longer before seeing any text. Streaming is the planned improvement.
+- **Streamed text, then one full reply.** Text agents send their words as they are written, so the user starts reading at once. The last line still holds the whole reply, so the website handles every agent the same way. Agents that build files or code send only that last line, because their output is JSON that is useful only when complete.

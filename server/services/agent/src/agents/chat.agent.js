@@ -35,7 +35,7 @@ export async function chatAgent(state) {
       messages.push(new HumanMessage(state.prompt));
     }
 
-    const response = await llm.invoke(messages);
+    const response = await llm.invoke(messages, { tags: ["stream"] });
 
     const aiResponse =
       typeof response.content === "string"

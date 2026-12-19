@@ -24,7 +24,7 @@ export async function pdfRAG(state) {
             `),
     ];
 
-    const response = await llm.invoke(messages);
+    const response = await llm.invoke(messages, { tags: ["stream"] });
 
     return {
       ...state,
