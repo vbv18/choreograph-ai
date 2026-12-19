@@ -1,12 +1,9 @@
 import axios from "axios";
 import crypto from "crypto";
 
-export default async function refundCredits(
-  userId,
-  agent,
-  humanMessage,
-  aiMessage,
-) {
+// Gives `credits` back to the user through the auth service's
+// /internal/refund-credits route (the HMAC covers the exact body sent).
+export default async function refundCredits(userId, credits) {
   const authServiceUrl = process.env.AUTH_SERVICE_URL;
   const internalSecret = process.env.INTERNAL_SERVICE_SECRET;
 
@@ -14,32 +11,26 @@ export default async function refundCredits(
     throw new Error("User authentication required");
   }
 
+  if (!Number.isInteger(credits) || credits <= 0) {
+    throw new Error("Refund credits must be a positive integer");
+  }
+
   if (!internalSecret) {
     throw new Error("Internal service secret is not configured");
   }
 
+  const body = { userId, credits };
   const timestamp = Date.now().toString();
-  const payload = JSON.stringify({
-    userId,
-    agent,
-    humanMessage,
-    aiMessage,
-  });
 
   const signature = crypto
     .createHmac("sha256", internalSecret)
-    .update(`${timestamp}|${payload}`)
+    .update(`${timestamp}|${JSON.stringify(body)}`)
     .digest("hex");
 
   try {
     const response = await axios.patch(
-      `${authServiceUrl}/internal/deduct-credits`,
-      {
-        userId,
-        agent,
-        humanMessage,
-        aiMessage,
-      },
+      `${authServiceUrl}/internal/refund-credits`,
+      body,
       {
         headers: {
           "x-internal-timestamp": timestamp,
@@ -51,7 +42,7 @@ export default async function refundCredits(
 
     return response.data;
   } catch (error) {
-    console.error("[Deduct-Credits Error]", {
+    console.error("[Refund-Credits Error]", {
       status: error.response?.status,
       message: error.message,
       data: error.response?.data,
