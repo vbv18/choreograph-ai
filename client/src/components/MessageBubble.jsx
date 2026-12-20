@@ -24,6 +24,7 @@ export default function MessageBubble({
   const isUser = role === "user";
   const [lightBox, setLightBox] = useState(null);
   const [copiedCode, setCopiedCode] = useState("");
+  const [copiedMessage, setCopiedMessage] = useState(false);
   const [failedImages, setFailedImages] = useState(() => new Set());
 
   async function handleCopyButton(code) {
@@ -34,6 +35,16 @@ export default function MessageBubble({
       setTimeout(() => {
         setCopiedCode("");
       }, 4000);
+    } catch {
+      alert("Error! Copy after sometime.");
+    }
+  }
+
+  async function handleCopyMessage() {
+    try {
+      await copyToClipboard(content || "");
+      setCopiedMessage(true);
+      setTimeout(() => setCopiedMessage(false), 2000);
     } catch {
       alert("Error! Copy after sometime.");
     }
@@ -317,6 +328,20 @@ export default function MessageBubble({
           </div>
         )}
       </div>
+
+      {content?.trim() && (
+        <button
+          type="button"
+          onClick={handleCopyMessage}
+          title={copiedMessage ? "Copied" : "Copy message"}
+          aria-label={copiedMessage ? "Copied" : "Copy message"}
+          className={`mt-1 p-1.5 rounded-md text-slate-500 hover:text-slate-200 hover:bg-white/[0.06] transition-colors cursor-pointer ${
+            isUser ? "mr-1" : "ml-3"
+          }`}
+        >
+          {copiedMessage ? <Check size={14} /> : <Copy size={14} />}
+        </button>
+      )}
 
       {lightBox && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out">
