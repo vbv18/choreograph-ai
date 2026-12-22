@@ -1,10 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <defs>
-    <linearGradient id="af-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6366f1" />
-      <stop offset="100%" stop-color="#7c3aed" />
-    </linearGradient>
-  </defs>
-  <rect width="32" height="32" rx="8" fill="url(#af-grad)" />
-  <text x="16" y="21" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="13" fill="#ffffff" text-anchor="middle" letter-spacing="-0.5">CA</text>
+  <rect width="32" height="32" rx="8" fill="#446388" />
+  <g transform="translate(-0.1 -0.8)">
+    <path fill="#f8f4eb" d="M12.89 5.63C10.13 6.26 7.6 8.07 6.08 10.59C4.56 13.11 4.09 16.31 4.87 19.26C5.65 22.21 7.68 24.88 10.44 26.44C13.2 27.99 16.65 28.41 19.8 27.49C22.95 26.57 25.75 24.31 27.35 21.31A1.4 1.4 0 0 0 24.92 19.92C23.51 22.17 21.26 23.67 18.94 24.16C16.62 24.64 14.28 24.12 12.56 22.95C10.84 21.78 9.76 19.99 9.47 18.22C9.18 16.45 9.66 14.72 10.57 13.52C11.48 12.32 12.8 11.64 14.01 11.52A3 3 0 0 0 12.89 5.63Z" />
+    <circle cx="21.6" cy="9" r="3.2" fill="#b4cce6" />
+  </g>
 </svg>
