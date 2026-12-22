@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import { dummyPrompts } from "../lib/data.js";
@@ -24,43 +25,29 @@ export default function MessageList({ onSelectPrompt }) {
   }, [messages?.length, lastContent, isLoading]);
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-0">
+    <div className="flex-1 overflow-y-auto px-4 md:px-6 py-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-0">
       {!hasMessages || !selectedConversation ? (
-        <div className="h-full flex flex-col items-center justify-center gap-6 text-center select-none py-10">
-          <div className="flex flex-col items-center gap-2 max-w-sm">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-sm font-bold shadow-md shadow-indigo-500/25 mb-1">
-              CA
-            </div>
+        <div className="max-w-3xl min-h-full mx-auto flex flex-col justify-center gap-5 select-none">
+          <h2 className="text-[32px] leading-tight font-semibold tracking-tight">
+            What should we set in motion?
+          </h2>
 
-            <h2 className="text-[20px] font-semibold text-slate-100 tracking-tight">
-              Choreograph AI
-            </h2>
-
-            <p className="text-[14px] font-medium text-slate-400">
-              How can I help you today?
-            </p>
-
-            <p className="text-[13px] text-slate-500 max-w-[280px] leading-relaxed">
-              Ask me anything — code ideas, agent architectures, or general
-              technical questions.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 max-w-lg">
+          <div className="flex flex-col gap-[3px] rounded-[20px] overflow-hidden">
             {dummyPrompts.map((prompt, index) => (
               <button
                 key={index}
                 type="button"
                 onClick={() => onSelectPrompt?.(prompt)}
-                className="text-[12px] font-medium text-slate-300 bg-white/[0.04] border border-white/[0.08] hover:border-indigo-500/30 hover:bg-white/[0.07] px-3.5 py-2 rounded-xl transition-all duration-150 cursor-pointer shadow-xs active:scale-95"
+                className="w-full flex items-center justify-between gap-4 pl-4.5 pr-3.5 py-3 rounded-md bg-surface text-left text-[15px] font-medium hover:bg-fill transition-colors cursor-pointer"
               >
                 {prompt}
+                <ArrowRight size={15} className="shrink-0 text-ink-muted" />
               </button>
             ))}
           </div>
         </div>
       ) : (
-        <div className="space-y-5">
+        <div className="max-w-3xl mx-auto space-y-5">
           {messages.map((msg, index) => (
             <MessageBubble
               key={msg?._id || `${msg?.role || "msg"}-${index}`}
@@ -72,11 +59,7 @@ export default function MessageList({ onSelectPrompt }) {
             />
           ))}
 
-          {isLoading && !messages.at(-1)?.streaming && (
-            <div className="flex justify-center">
-              <LoadingAnimation />
-            </div>
-          )}
+          {isLoading && !messages.at(-1)?.streaming && <LoadingAnimation />}
 
           <div ref={messagesEndRef} aria-hidden="true" />
         </div>

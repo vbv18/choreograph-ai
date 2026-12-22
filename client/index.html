@@ -20,8 +20,22 @@
     -->
 
     <!-- Theme & Color Scheme -->
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0d0f14" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#fcfbf7"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#17222d"
+    />
+    <script>
+      // Apply the saved theme before first paint (see src/utils/theme.js)
+      const savedTheme = localStorage.getItem("theme");
+      if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+    </script>
 
     <!-- Open Graph / Facebook / LinkedIn -->
     <meta property="og:type" content="website" />

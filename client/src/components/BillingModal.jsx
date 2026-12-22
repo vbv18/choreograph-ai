@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Crown, PanelRightClose } from "lucide-react";
+import { X } from "lucide-react";
 import { PLANS } from "../lib/data.js";
 import { useDispatch, useSelector } from "react-redux";
 import createOrder from "../features/createOrder.js";
@@ -46,7 +46,7 @@ export default function BillingModal({ open, onClose }) {
           }
         },
         theme: {
-          color: "#4F46E5",
+          color: "#446388",
         },
       };
 
@@ -68,7 +68,7 @@ export default function BillingModal({ open, onClose }) {
             animate={{ opacity: 0.5 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black z-40"
+            className="fixed inset-0 bg-black z-50"
           />
 
           {/* Billing Drawer */}
@@ -78,104 +78,73 @@ export default function BillingModal({ open, onClose }) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ duration: 0.25 }}
-            className="fixed right-0 top-0 z-50 flex h-dvh w-full max-w-[380px] flex-col bg-[#13151c] border-l border-white/10 shadow-2xl"
+            className="fixed right-0 top-0 z-50 flex h-dvh w-full max-w-[380px] flex-col gap-6 overflow-y-auto p-6 bg-app sm:rounded-l-[28px]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="billing-title"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-5 border-b border-white/10">
-              <div>
-                <div
-                  id="billing-title"
-                  className="text-lg font-semibold text-white"
-                >
-                  Billing
-                </div>
-                <div className="text-sm text-slate-400">Plans & Credits</div>
-              </div>
+            <div className="flex items-center justify-between">
+              <h2
+                id="billing-title"
+                className="text-xl font-semibold tracking-tight"
+              >
+                Plans and credits
+              </h2>
 
               <button
                 onClick={onClose}
-                className="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center"
+                aria-label="Close billing"
+                className="w-9 h-9 -mr-2 rounded-full text-ink-muted hover:bg-hover flex items-center justify-center transition-colors cursor-pointer"
               >
-                <PanelRightClose size={18} className="text-slate-400" />
+                <X size={18} />
               </button>
             </div>
 
             {/* Current Plan */}
-            <div className="p-5">
-              <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <p>Current Plan</p>
-                    <h3 className="text-white text-xl font-bold">
-                      {plan.name}
-                    </h3>
-                  </div>
-                  <Crown size={18} className="text-yellow-500" />
-                </div>
-                <div className="mt-5">
-                  <div className="flex justify-between text-xs text-slate-400 mb-2">
-                    <span>Credits</span>
-                    <span>
-                      {credits}/{totalCredits}
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className="h-full bg-indigo-500 transition-all duration-500"
-                      style={{
-                        width: `${((credits || 0) / (totalCredits || 1)) * 100}%`,
-                      }}
-                    ></div>
-                  </div>
-                </div>
+            <div>
+              <div className="flex justify-between items-baseline text-sm mb-2.5">
+                <span className="font-semibold">{plan.name} plan</span>
+                <span className="text-ink-soft tabular-nums">
+                  {credits} of {totalCredits} credits left
+                </span>
+              </div>
+              <div className="h-2.5 rounded-full bg-fill overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-marker transition-all duration-500"
+                  style={{
+                    width: `${((credits || 0) / (totalCredits || 1)) * 100}%`,
+                  }}
+                ></div>
               </div>
             </div>
 
-            <div className="px-5 flex-1 overflow-auto space-y-4">
-              {/* Starter Plan */}
-              <div className="rounded-xl border border-white/10 p-4">
-                <h3 className="text-white font-semibold">
-                  {PLANS["starter"].name} Plan
-                </h3>
-                <div className="flex justify-between items-center px-2">
-                  <p className="text-indigo-400 text-2xl font-bold mt-2">
-                    ₹ {PLANS["starter"].amount}
-                  </p>
-                  <p className="text-slate-400 text-sm mt-1">
-                    {PLANS["starter"].credits} Credits
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleUpgradeButton(PLANS["starter"].id)}
-                  className="mt-4 w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 py-2 cursor-pointer"
+            {/* Paid Plans */}
+            <div className="flex flex-col gap-2.5">
+              {[PLANS.starter, PLANS.pro].map((paidPlan) => (
+                <div
+                  key={paidPlan.id}
+                  className="flex items-center justify-between gap-4 py-4.5 pl-5 pr-4 rounded-[22px] bg-surface"
                 >
-                  Upgrade
-                </button>
-              </div>
-
-              {/* Pro PLan */}
-              <div className="rounded-xl border border-white/10 p-4">
-                <h3 className="text-white font-semibold">
-                  {PLANS["pro"].name} Plan
-                </h3>
-                <div className="flex justify-between items-center px-2">
-                  <p className="text-indigo-400 text-2xl font-bold mt-2">
-                    ₹ {PLANS["pro"].amount}
-                  </p>
-                  <p className="text-slate-400 text-sm mt-1">
-                    {PLANS["pro"].credits} Credits
-                  </p>
+                  <div>
+                    <h3 className="text-[15px] font-semibold">
+                      {paidPlan.name}
+                    </h3>
+                    <p className="text-2xl font-semibold tracking-tight tabular-nums">
+                      ₹{paidPlan.amount}
+                    </p>
+                    <p className="text-[13px] text-ink-soft">
+                      {paidPlan.credits} credits for {paidPlan.validity} days
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleUpgradeButton(paidPlan.id)}
+                    className="px-4.5 py-2.5 rounded-full text-sm font-semibold bg-accent text-on-accent hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                    Upgrade
+                  </button>
                 </div>
-                <button
-                  onClick={() => handleUpgradeButton(PLANS["pro"].id)}
-                  className="mt-4 w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 py-2 cursor-pointer"
-                >
-                  Upgrade
-                </button>
-              </div>
+              ))}
             </div>
           </motion.div>
         </>

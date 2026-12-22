@@ -1,1 +1,78 @@
 @import "tailwindcss";
+
+/* Each colour is light-dark(light, dark). The active color-scheme picks one. */
+@theme {
+  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-dyslexic: "OpenDyslexic", ui-sans-serif, system-ui, sans-serif;
+
+  --color-app: light-dark(#fcfbf7, #17222d);
+  --color-sidebar: light-dark(#dfe8ec, #101922);
+  --color-surface: light-dark(#eef1ee, #22303d);
+  --color-raised: light-dark(#ffffff, #2d3e4d);
+  --color-bubble: light-dark(#d8e5f0, #2c435b);
+  --color-fill: light-dark(#cfdbe1, #31434f);
+  --color-hover: light-dark(#34547817, #bed4e81a);
+  --color-line: light-dark(#cfdbe1, #364858);
+
+  --color-ink: light-dark(#1e2a37, #e8eef3);
+  --color-ink-soft: light-dark(#465666, #b4c1cd);
+  --color-ink-muted: light-dark(#546371, #9babb9);
+
+  /* Blue is for actions, gold is for what is selected */
+  --color-accent: light-dark(#446388, #8fb0d3);
+  --color-accent-ink: light-dark(#345478, #a9c5e2);
+  --color-on-accent: light-dark(#ffffff, #101b27);
+  --color-highlight: light-dark(#f3d98b, #e8cc7f);
+  --color-on-highlight: light-dark(#3b2f0e, #2c2309);
+  --color-marker: light-dark(#dba92f, #e8cc7f);
+  --color-logo: light-dark(#446388, #d9e5f0);
+  --color-danger: light-dark(#a63d37, #f0938a);
+
+  /* GitHub Light and GitHub Dark */
+  --color-code: light-dark(#ffffff, #0d1117);
+  --color-code-bar: light-dark(#f6f8fa, #151b23);
+  --color-code-tab: light-dark(#e4e9ee, #2a313a);
+  --color-code-line: light-dark(#d1d9e0, #3d444d);
+  --color-code-ink: light-dark(#1f2328, #f0f6fc);
+  --color-code-muted: light-dark(#59636e, #9198a1);
+
+  --animate-dance: dance 0.55s ease-in-out infinite alternate;
+
+  @keyframes dance {
+    to {
+      transform: translate(1.5px, -2.5px);
+    }
+  }
+}
+
+/* Follows the system until the user picks a theme (see utils/theme.js) */
+:root {
+  color-scheme: light dark;
+
+  --syntax-keyword: light-dark(#cf222e, #ff7b72);
+  --syntax-string: light-dark(#0a3069, #a5d6ff);
+  --syntax-title: light-dark(#8250df, #d2a8ff);
+  --syntax-number: light-dark(#0550ae, #79c0ff);
+  --syntax-tag: light-dark(#116329, #7ee787);
+  --syntax-variable: light-dark(#953800, #ffa657);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-app);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+}

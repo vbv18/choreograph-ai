@@ -50,9 +50,6 @@ const messageSlice = createSlice({
         state.activeFileIndex = 0;
       }
     },
-    toggleArtifactOpen: (state) => {
-      state.isArtifactOpen = !state.isArtifactOpen;
-    },
     setArtifactOpen: (state, action) => {
       state.isArtifactOpen = Boolean(action.payload);
     },
@@ -74,7 +71,6 @@ export const {
   addMessage,
   appendToLastMessage,
   setArtifacts,
-  toggleArtifactOpen,
   setArtifactOpen,
   setActiveArtifactIndex,
   setActiveFileIndex,

@@ -1,6 +1,5 @@
 import {
   Check,
-  Coins,
   Loader2,
   LogOut,
   MessageSquare,
@@ -30,6 +29,8 @@ import {
 } from "../redux/conversationSlice.js";
 import { setUserData } from "../redux/userSlice.js";
 import BillingModal from "./BillingModal.jsx";
+import Logo from "./Logo.jsx";
+import ThemeSwitch from "./ThemeSwitch.jsx";
 import { PLANS } from "../lib/data.js";
 
 export default function SideBar() {
@@ -204,12 +205,37 @@ export default function SideBar() {
   const showAvatar =
     Boolean(userData?.avatar) && failedAvatarUrl !== userData?.avatar;
 
+  const initials = userData?.name
+    ?.trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+
+  const avatar = showAvatar ? (
+    <img
+      src={userData.avatar}
+      alt=""
+      referrerPolicy="no-referrer"
+      onError={() => setFailedAvatarUrl(userData.avatar)}
+      className="w-8 h-8 shrink-0 rounded-full object-cover"
+    />
+  ) : (
+    <span
+      aria-hidden="true"
+      className="w-8 h-8 shrink-0 rounded-full flex items-center justify-center bg-accent text-on-accent text-xs font-semibold"
+    >
+      {initials || <User size={15} />}
+    </span>
+  );
+
   return (
     <>
       {/* Mobile backdrop overlay */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 bg-black/65 backdrop-blur-xs z-40 lg:hidden transition-opacity"
+          className="fixed inset-0 bg-black/40 z-40 lg:hidden transition-opacity"
           onClick={() => setIsMobileOpen(false)}
           aria-hidden="true"
         />
@@ -221,7 +247,7 @@ export default function SideBar() {
           type="button"
           onClick={() => setIsMobileOpen(true)}
           aria-label="Open sidebar"
-          className="fixed top-3 left-3 z-30 lg:hidden p-2 rounded-xl bg-[#12141c] text-slate-400 hover:text-slate-100 border border-white/[0.08] shadow-lg shadow-black/40 transition-colors"
+          className="fixed top-3 left-3 z-30 lg:hidden p-2 rounded-full text-ink-muted hover:bg-hover transition-colors"
         >
           <PanelLeft size={18} />
         </button>
@@ -230,37 +256,30 @@ export default function SideBar() {
       {/* Main Sidebar */}
       <aside
         aria-label="Sidebar navigation"
-        className={`fixed lg:static inset-y-0 left-0 z-50 h-dvh shrink-0 bg-[#0c0d12] border-r border-white/[0.07] flex flex-col justify-between transition-all duration-200 ease-in-out select-none
+        className={`fixed lg:static inset-y-0 left-0 z-50 h-dvh shrink-0 bg-sidebar flex flex-col justify-between transition-all duration-200 ease-in-out select-none
                     ${isMobileOpen ? "translate-x-0 w-[270px]" : "-translate-x-full lg:translate-x-0"}
                     ${isCollapsed ? "lg:w-[68px]" : "lg:w-[260px]"}
                 `}
       >
         {/* Header Section */}
         <div className="flex flex-col shrink-0">
-          <div className="h-14 px-3.5 flex items-center justify-between border-b border-white/[0.06]">
+          <div className="h-14 pl-4 pr-2.5 flex items-center justify-between">
             {isCollapsed ? (
               <button
                 type="button"
                 onClick={() => setIsCollapsed(false)}
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
-                className="hidden lg:flex w-10 h-10 mx-auto items-center justify-center rounded-xl text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/50"
+                className="hidden lg:flex w-10 h-10 mx-auto items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors"
               >
                 <PanelLeftOpen size={18} />
               </button>
             ) : (
               <>
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-linear-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-xs font-bold shadow-xs shadow-indigo-500/30 shrink-0">
-                    CA
-                  </div>
-                  <span className="text-[14.5px] font-semibold text-slate-100 tracking-tight truncate">
-                    Choreograph AI
-                  </span>
-                  <span className="text-[10px] font-medium text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 rounded-md shrink-0">
-                    {plan.name || "free"}
-                  </span>
-                </div>
+                <span className="flex items-center gap-2 min-w-0 text-base font-semibold tracking-tight">
+                  <Logo />
+                  <span className="truncate">Choreograph AI</span>
+                </span>
 
                 <div className="flex items-center gap-1 shrink-0">
                   {/* Desktop collapse button */}
@@ -269,7 +288,7 @@ export default function SideBar() {
                     onClick={() => setIsCollapsed(true)}
                     title="Collapse sidebar"
                     aria-label="Collapse sidebar"
-                    className="hidden lg:flex w-7 h-7 items-center justify-center rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/50"
+                    className="hidden lg:flex w-7 h-7 items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors"
                   >
                     <PanelLeftClose size={17} />
                   </button>
@@ -280,7 +299,7 @@ export default function SideBar() {
                     onClick={() => setIsMobileOpen(false)}
                     title="Close sidebar"
                     aria-label="Close sidebar"
-                    className="flex lg:hidden w-7 h-7 items-center justify-center rounded-lg text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition-colors"
+                    className="flex lg:hidden w-7 h-7 items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors"
                   >
                     <X size={18} />
                   </button>
@@ -298,10 +317,10 @@ export default function SideBar() {
                 disabled={isCreating}
                 title="New chat"
                 aria-label="New chat"
-                className="w-10 h-10 mx-auto flex items-center justify-center rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-400 border border-indigo-500/20 hover:border-indigo-500/40 transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/50 disabled:opacity-50"
+                className="w-10 h-10 mx-auto flex items-center justify-center rounded-full bg-accent text-on-accent hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
               >
                 {isCreating ? (
-                  <Loader2 size={16} className="animate-spin text-indigo-400" />
+                  <Loader2 size={16} className="animate-spin" />
                 ) : (
                   <Plus size={18} />
                 )}
@@ -311,12 +330,12 @@ export default function SideBar() {
                 type="button"
                 onClick={handleCreateConversation}
                 disabled={isCreating}
-                className="w-full flex items-center justify-center gap-2 py-2 px-3 text-[13px] font-medium text-white bg-linear-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 rounded-xl shadow-xs shadow-indigo-950/60 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/50 disabled:opacity-50"
+                className="w-full flex items-center gap-2 py-2 px-3 text-sm font-semibold bg-accent text-on-accent hover:opacity-90 rounded-full transition-opacity cursor-pointer disabled:opacity-50"
               >
                 {isCreating ? (
-                  <Loader2 size={15} className="animate-spin" />
+                  <Loader2 size={16} className="animate-spin" />
                 ) : (
-                  <Plus size={15} />
+                  <Plus size={16} />
                 )}
                 <span>New Chat</span>
               </button>
@@ -327,7 +346,7 @@ export default function SideBar() {
         {/* Navigation Section */}
         <div className="flex-1 overflow-y-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden min-h-0">
           {!isCollapsed && (
-            <div className="px-2 pt-2 pb-1.5 text-[11px] font-medium text-slate-500">
+            <div className="px-3 pt-2 pb-1.5 text-xs font-medium text-ink-muted">
               Recent chats
             </div>
           )}
@@ -338,17 +357,9 @@ export default function SideBar() {
           >
             {safeConversations.length === 0
               ? !isCollapsed && (
-                  <div className="px-3 py-6 text-center flex flex-col items-center justify-center gap-1.5">
-                    <div className="w-8 h-8 rounded-lg bg-white/[0.03] border border-white/[0.06] flex items-center justify-center text-slate-500">
-                      <MessageSquare size={14} />
-                    </div>
-                    <p className="text-[12px] font-medium text-slate-400">
-                      No chats yet
-                    </p>
-                    <p className="text-[11px] text-slate-500 max-w-[170px]">
-                      Start a new conversation to build or query agents.
-                    </p>
-                  </div>
+                  <p className="px-3 text-[13px] text-ink-muted">
+                    No chats yet
+                  </p>
                 )
               : safeConversations.map((conv) => {
                   const isActive = selectedConversation?._id === conv?._id;
@@ -363,11 +374,11 @@ export default function SideBar() {
                         title={title}
                         aria-label={title}
                         aria-current={isActive ? "page" : undefined}
-                        className={`w-10 h-10 mx-auto flex items-center justify-center rounded-xl transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/50
+                        className={`w-10 h-10 mx-auto flex items-center justify-center rounded-full transition-colors cursor-pointer
                                                 ${
                                                   isActive
-                                                    ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/25"
-                                                    : "text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
+                                                    ? "bg-raised text-ink"
+                                                    : "text-ink-muted hover:bg-hover"
                                                 }`}
                       >
                         <MessageSquare size={16} />
@@ -381,10 +392,10 @@ export default function SideBar() {
                   return (
                     <div
                       key={conv._id}
-                      className={`group relative flex items-center justify-between w-full rounded-xl transition-all duration-150 border ${
+                      className={`group relative flex items-center justify-between w-full rounded-full transition-colors ${
                         isActive
-                          ? "bg-indigo-500/10 border-indigo-500/20 text-slate-100"
-                          : "bg-transparent border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]"
+                          ? "bg-raised text-ink font-semibold"
+                          : "text-ink-soft hover:bg-hover"
                       }`}
                     >
                       {isEditing ? (
@@ -393,9 +404,6 @@ export default function SideBar() {
                           onClick={(e) => e.stopPropagation()}
                           className="flex items-center gap-1.5 w-full p-1.5 min-w-0"
                         >
-                          <div className="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
-                            <MessageSquare size={13} />
-                          </div>
                           <input
                             type="text"
                             value={editingTitle}
@@ -407,14 +415,14 @@ export default function SideBar() {
                             }}
                             disabled={isSavingEdit}
                             autoFocus
-                            className="flex-1 min-w-0 bg-[#12141c] text-[13px] text-slate-100 px-2 py-1 rounded-lg border border-indigo-500/40 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                            className="flex-1 min-w-0 bg-surface text-[13px] px-3 py-1 rounded-full"
                           />
                           <button
                             type="submit"
                             disabled={isSavingEdit || !editingTitle.trim()}
                             title="Save title"
                             aria-label="Save title"
-                            className="p-1 rounded-lg text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 transition-colors disabled:opacity-40 cursor-pointer"
+                            className="p-1 rounded-full text-accent-ink hover:bg-hover transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             {isSavingEdit ? (
                               <Loader2 size={13} className="animate-spin" />
@@ -428,7 +436,7 @@ export default function SideBar() {
                             disabled={isSavingEdit}
                             title="Cancel"
                             aria-label="Cancel"
-                            className="p-1 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                            className="p-1 rounded-full text-ink-muted hover:bg-hover transition-colors cursor-pointer"
                           >
                             <X size={13} />
                           </button>
@@ -440,29 +448,21 @@ export default function SideBar() {
                             onClick={() => handleSelectConversation(conv)}
                             title={title}
                             aria-current={isActive ? "page" : undefined}
-                            className="flex items-center gap-2.5 min-w-0 flex-1 px-2.5 py-2 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/50 rounded-l-xl"
+                            className="min-w-0 flex-1 flex items-center gap-2 px-3 py-2 text-left text-sm cursor-pointer rounded-full"
                           >
-                            <div
-                              className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                                isActive
-                                  ? "bg-indigo-500/20 text-indigo-300"
-                                  : "bg-white/[0.04] text-slate-500 group-hover:text-slate-300"
-                              }`}
-                            >
-                              <MessageSquare size={13} />
-                            </div>
-                            <span className="text-[13px] font-medium truncate flex-1">
-                              {title}
-                            </span>
+                            {isActive && (
+                              <span className="w-2 h-2 shrink-0 rounded-full bg-marker" />
+                            )}
+                            <span className="truncate">{title}</span>
                           </button>
 
-                          <div className="flex items-center gap-0.5 pr-1.5 shrink-0 opacity-80 group-hover:opacity-100 transition-opacity">
+                          <div className="hidden group-hover:flex group-focus-within:flex pointer-coarse:flex items-center gap-0.5 pr-1.5 shrink-0">
                             <button
                               type="button"
                               onClick={(e) => handleStartEdit(conv, e)}
                               title="Edit title"
                               aria-label="Edit title"
-                              className="w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 hover:text-indigo-300 hover:bg-indigo-500/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500/50"
+                              className="w-6 h-6 flex items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors cursor-pointer"
                             >
                               <Pencil size={13} />
                             </button>
@@ -475,13 +475,10 @@ export default function SideBar() {
                               disabled={isDeleting}
                               title="Delete conversation"
                               aria-label="Delete conversation"
-                              className="w-6 h-6 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-500/50 disabled:opacity-40"
+                              className="w-6 h-6 flex items-center justify-center rounded-full text-ink-muted hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer disabled:opacity-40"
                             >
                               {isDeleting ? (
-                                <Loader2
-                                  size={13}
-                                  className="animate-spin text-rose-400"
-                                />
+                                <Loader2 size={13} className="animate-spin" />
                               ) : (
                                 <Trash2 size={13} />
                               )}
@@ -496,27 +493,14 @@ export default function SideBar() {
         </div>
 
         {/* Footer Section */}
-        <div className="shrink-0 border-t border-white/[0.06] p-2.5">
+        <div className="shrink-0 p-2.5">
           {userData ? (
             isCollapsed ? (
               <div className="flex flex-col items-center gap-2 py-1">
                 <div
                   title={`${userData.name || "User"} (${userData.plan || "Free"})`}
-                  className="relative"
                 >
-                  {showAvatar ? (
-                    <img
-                      src={userData.avatar}
-                      alt={userData.name || "User"}
-                      referrerPolicy="no-referrer"
-                      onError={() => setFailedAvatarUrl(userData.avatar)}
-                      className="w-9 h-9 rounded-xl object-cover ring-1 ring-white/10"
-                    />
-                  ) : (
-                    <div className="w-9 h-9 rounded-xl bg-white/[0.06] flex items-center justify-center text-slate-400">
-                      <User size={16} />
-                    </div>
-                  )}
+                  {avatar}
                 </div>
 
                 <button
@@ -524,69 +508,34 @@ export default function SideBar() {
                   onClick={handleLogOut}
                   title="Log out"
                   aria-label="Log out"
-                  className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-rose-500/40"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:text-danger hover:bg-danger/10 transition-colors"
                 >
                   <LogOut size={16} />
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.02] border border-white/[0.04] hover:bg-white/[0.04] transition-colors">
-                <div className="relative shrink-0">
-                  {showAvatar ? (
-                    <img
-                      src={userData.avatar}
-                      alt={userData.name || "User"}
-                      referrerPolicy="no-referrer"
-                      onError={() => setFailedAvatarUrl(userData.avatar)}
-                      className="w-8 h-8 rounded-lg object-cover ring-1 ring-white/10"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-slate-400">
-                      <User size={15} />
-                    </div>
-                  )}
-                </div>
+              <div className="flex flex-col gap-2">
+                <ThemeSwitch />
 
-                <div className="flex-1 min-w-0">
-                  <p className="text-[13px] font-medium text-slate-200 truncate leading-tight">
-                    {userData?.name || "User"}
-                  </p>
-                  <p className="text-[11px] text-slate-500 truncate mt-0.5 flex justify-between">
-                    <span>{plan.name || "Free"}</span>
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-                  {/* Credits / Billing */}
+                <div className="flex items-center gap-1">
+                  {/* Account / Billing */}
                   <button
                     type="button"
                     onClick={() => setShowBilling(true)}
                     title="View usage & billing"
-                    aria-label={`View usage and billing. ${userData?.credits ?? 0} credits remaining`}
-                    className="
-                      flex h-8 shrink-0 items-center justify-center gap-1.5
-                      rounded-lg border border-amber-400/15
-                      bg-amber-400/5 px-2
-                      text-amber-400
-                      transition-colors duration-200
-                      hover:border-amber-400/30
-                      hover:bg-amber-400/10
-                      hover:text-amber-300
-                      active:scale-95
-                      focus-visible:outline-none
-                      focus-visible:ring-2
-                      focus-visible:ring-amber-400/50 cursor-pointer
-                    "
+                    className="flex-1 min-w-0 flex items-center gap-2.5 p-2 rounded-full text-left hover:bg-hover transition-colors cursor-pointer"
                   >
-                    <Coins size={14} className="shrink-0" />
+                    {avatar}
 
-                    <span className="text-[11px] font-mono font-medium tabular-nums">
-                      {credits}
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold leading-tight truncate">
+                        {userData.name || "User"}
+                      </span>
+                      <span className="block text-xs text-ink-muted mt-0.5 truncate">
+                        {plan.name} plan, {credits} credits
+                      </span>
                     </span>
                   </button>
-
-                  {/* Divider */}
-                  <div className="h-4 w-px shrink-0 bg-slate-700/70" />
 
                   {/* Logout */}
                   <button
@@ -595,19 +544,7 @@ export default function SideBar() {
                     disabled={isLoggingOut}
                     title={isLoggingOut ? "Logging out..." : "Log out"}
                     aria-label="Log out"
-                    className="
-                      flex h-8 w-8 shrink-0 items-center justify-center
-                      rounded-lg text-slate-400
-                      transition-colors duration-200
-                      hover:bg-rose-500/10
-                      hover:text-rose-400
-                      active:scale-95
-                      focus-visible:outline-none
-                      focus-visible:ring-2
-                      focus-visible:ring-rose-500/40
-                      disabled:cursor-not-allowed
-                      disabled:opacity-50 cursor-pointer
-                    "
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-muted hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isLoggingOut ? (
                       <Loader2 size={15} className="animate-spin" />
@@ -624,7 +561,7 @@ export default function SideBar() {
                 to="/login"
                 title="Sign in"
                 aria-label="Sign in"
-                className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-slate-100 hover:bg-white/[0.05] transition-colors"
+                className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:bg-hover transition-colors"
               >
                 <User size={16} />
               </Link>
@@ -632,7 +569,7 @@ export default function SideBar() {
           ) : (
             <Link
               to="/login"
-              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-200 text-xs font-medium border border-white/[0.07] transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-full bg-raised hover:bg-fill text-sm font-semibold transition-colors"
             >
               Sign in
             </Link>
