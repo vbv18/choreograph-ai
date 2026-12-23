@@ -1,5 +1,4 @@
 import express from "express";
-import "dotenv/config";
 import { connectDatabase } from "./src/config/db.js";
 import agentRouter from "./src/routes/agent.route.js";
 import errorMiddleware from "./src/middlewares/error.middleware.js";
@@ -12,7 +11,7 @@ app.use("/", agentRouter);
 
 app.use(errorMiddleware);
 
-const port = process.env.PORT;
+const port = process.env.PORT || 8003;
 app.listen(port, () => {
   console.log(`Agent Service is running on port ${port}`);
   connectDatabase();

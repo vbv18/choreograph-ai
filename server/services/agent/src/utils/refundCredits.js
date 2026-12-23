@@ -4,7 +4,7 @@ import crypto from "crypto";
 // Gives `credits` back to the user through the auth service's
 // /internal/refund-credits route (the HMAC covers the exact body sent).
 export default async function refundCredits(userId, credits) {
-  const authServiceUrl = process.env.AUTH_SERVICE_URL;
+  const authServiceUrl = process.env.AUTH_SERVICE_URL?.replace(/\/$/, "");
   const internalSecret = process.env.INTERNAL_SERVICE_SECRET;
 
   if (!userId) {

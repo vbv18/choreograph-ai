@@ -1,8 +1,10 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import multer from "multer";
 
-const uploadDir = path.resolve("./temp");
+// The OS temp folder is the only writable place on Vercel
+const uploadDir = path.join(os.tmpdir(), "choreograph-uploads");
 const MULTER_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
 
 if (!fs.existsSync(uploadDir)) {

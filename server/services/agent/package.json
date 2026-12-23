@@ -4,16 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon index.js"
+    "start": "node --env-file-if-exists=../../.env index.js",
+    "dev": "nodemon --env-file-if-exists=../../.env index.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1161.0",
-    "@aws-sdk/s3-request-presigner": "^3.1161.0",
     "@google/generative-ai": "^0.24.1",
     "@langchain/core": "^1.2.18",
     "@langchain/google-genai": "^2.3.2",
@@ -24,8 +22,8 @@
     "@langchain/tavily": "^1.2.0",
     "@langchain/textsplitters": "^1.0.2",
     "axios": "^1.20.0",
-    "dotenv": "^18.0.5",
     "express": "^5.2.1",
+    "minio": "^8.0.7",
     "mongoose": "^9.11.0",
     "multer": "^2.5.0",
     "nodemon": "^3.1.14",

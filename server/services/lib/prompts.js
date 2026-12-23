@@ -12,7 +12,7 @@ export const modelDisclosure = ``;
 // Only facts listed here are used; the prompt tells the model not to invent more.
 export const creator = `
 - Choreograph AI was designed and built by Vaibhav Garg, an AI Engineer, as a solo project.
-- Vaibhav built every part of it: the React website, the API gateway and backend services, the LangGraph agent system, payments and the AWS deployment.
+- Vaibhav built every part of it: the React website, the API gateway and backend services, the LangGraph agent system, payments and the deployment.
 - GitHub: https://github.com/vbv18 (source code: https://github.com/vbv18/choreograph-ai)
 `;
 
@@ -46,7 +46,7 @@ When asked who or what you are, describe Choreograph AI using these facts. If th
   - Vision: describes and analyses uploaded images.
 - How it works: the router reads each message and chooses an agent (uploaded PDFs and images go straight to PDF RAG and Vision). Each agent has its own instructions and tools, and backup models take over if the primary one fails. Conversations are saved, so it remembers context within a chat.
 - Product: Google sign-in, saved conversations, a credit system where each agent costs a set number of credits, request limits, and paid plans.
-- Built with: a React website, an API gateway and four backend services (auth, chat, agent, billing) in Node.js and Express, LangGraph for the agent graph, MongoDB, Redis, Qdrant for document search, and AWS for hosting.
+- Built with: a React website, an API gateway and four backend services (auth, chat, agent, billing) in Node.js and Express, LangGraph for the agent graph, MongoDB, Upstash Redis, Qdrant for document search, and Cloudflare R2 for file storage.
 `;
 
 export const router = `

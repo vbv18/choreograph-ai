@@ -197,7 +197,7 @@ A **vector database** stores embeddings and quickly finds the ones closest to a 
 | Deletion | The chat service deletes the collection when the conversation is deleted |
 | Security | `QDRANT_API_KEY` is sent with every request. The agent's LangChain client reads it from the environment automatically, and the chat service sends it as the `api-key` header when deleting. |
 
-**Why Qdrant:** it is open source, runs in one Docker container, has a good LangChain integration, and supports filtering, sparse vectors and quantization when they are needed later.
+**Why Qdrant:** it is open source, has a managed cloud version, has a good LangChain integration, and supports filtering, sparse vectors and quantization when they are needed later.
 
 **Why one collection per conversation:** it makes cleanup trivial (delete one collection) and keeps one user's chunks fully separate from another's.
 

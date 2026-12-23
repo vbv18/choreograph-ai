@@ -1,11 +1,11 @@
 export const SESSION_TTL = 7 * 24 * 60 * 60; // in seconds
 export const AGENT_MEMORY_TTL = 24 * 60 * 60; // in seconds
-export const URL_EXPIRY = 24 * 60 * 60; // in seconds (S3 expiresIn)
+export const URL_EXPIRY = 24 * 60 * 60; // in seconds (R2 link expiry)
 
 export const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+  sameSite: "strict", // the website and the API share one site
   path: "/",
 };
 

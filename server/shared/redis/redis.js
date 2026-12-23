@@ -1,20 +1,7 @@
-import Redis from "ioredis";
+import { Redis } from "@upstash/redis";
 
-const redisUrl =
-  process.env.REDIS_URL || "redis://:happytoyou123@localhost:6379";
-
-if (!redisUrl) {
-  throw new Error("REDIS_URL is not configured");
-}
-
-const redis = new Redis(redisUrl);
-
-redis.on("connect", () => {
-  console.log("redis connected");
-});
-
-redis.on("error", (error) => {
-  console.error("[Redis Error]", error.message);
-});
+// Reads UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.
+// The client converts objects to JSON on set and back on get.
+const redis = Redis.fromEnv();
 
 export default redis;

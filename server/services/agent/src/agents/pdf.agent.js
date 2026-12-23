@@ -1,7 +1,7 @@
 import getModel from "../utils/getModel.js";
 import generatePDF from "../utils/generate-pdf.js";
 import getSystemPrompt from "../utils/system-prompt.js";
-import { uploadToS3, getFromS3 } from "../utils/s3.utils.js";
+import { uploadFile, getFileUrl } from "../utils/storage.utils.js";
 import { URL_EXPIRY } from "../../../lib/constant.js";
 
 export async function pdfAgent(state) {
@@ -15,9 +15,9 @@ export async function pdfAgent(state) {
 
     const fileName = `${data.title}-${Date.now()}.pdf`;
 
-    await uploadToS3(fileName, pdfBuffer, "application/pdf");
+    await uploadFile(fileName, pdfBuffer, "application/pdf");
 
-    const downloadUrl = await getFromS3(fileName, URL_EXPIRY);
+    const downloadUrl = await getFileUrl(fileName, URL_EXPIRY);
 
     return {
       ...state,

@@ -1,5 +1,4 @@
 import express from "express";
-import "dotenv/config";
 import cookieParser from "cookie-parser";
 
 import { connectDatabase } from "./src/config/db.js";
@@ -13,7 +12,7 @@ app.use(cookieParser());
 
 app.use("/", router);
 
-const port = process.env.PORT;
+const port = process.env.PORT || 8001;
 
 app.listen(port, () => {
   console.log(`Auth Service is running on port ${port}`);

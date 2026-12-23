@@ -1,4 +1,3 @@
-import "dotenv/config";
 import express from "express";
 import morgan from "morgan";
 import cors from "cors";
@@ -9,7 +8,8 @@ const app = express();
 
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL,
+    // Only needed locally; on Vercel the website and API share one origin
+    origin: process.env.FRONTEND_URL || false,
     credentials: true,
   }),
 );
@@ -21,6 +21,8 @@ app.use(cookieParser());
 // Services' Routes
 app.use("/api/v1", router);
 
-app.listen(process.env.PORT, () => {
-  console.log(`Server Gateway is running on port ${process.env.PORT}`);
+const port = process.env.PORT || 8000;
+
+app.listen(port, () => {
+  console.log(`Server Gateway is running on port ${port}`);
 });

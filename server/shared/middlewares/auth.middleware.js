@@ -18,7 +18,7 @@ export default async function authMiddleware(req, res, next) {
       });
     }
 
-    req.user = typeof session === "string" ? JSON.parse(session) : session;
+    req.user = session;
 
     return next();
   } catch (error) {

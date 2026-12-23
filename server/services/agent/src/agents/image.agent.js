@@ -1,7 +1,7 @@
 import axios from "axios";
 import getModel from "../utils/getModel.js";
 import getSystemPrompt from "../utils/system-prompt.js";
-import { getFromS3, uploadToS3 } from "../utils/s3.utils.js";
+import { getFileUrl, uploadFile } from "../utils/storage.utils.js";
 import { URL_EXPIRY } from "../../../lib/constant.js";
 
 export async function imageAgent(state) {
@@ -25,9 +25,9 @@ export async function imageAgent(state) {
 
     const buffer = Buffer.from(imgResponse.data);
 
-    await uploadToS3(fileName, buffer, "image/png");
+    await uploadFile(fileName, buffer, "image/png");
 
-    const downloadUrl = await getFromS3(fileName, URL_EXPIRY);
+    const downloadUrl = await getFileUrl(fileName, URL_EXPIRY);
 
     return {
       ...state,

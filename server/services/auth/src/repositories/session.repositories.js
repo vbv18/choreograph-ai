@@ -5,7 +5,7 @@ export async function setSession(userId, sessionId, user) {
   await Promise.all([
     redis.set(
       `session-${sessionId}`,
-      JSON.stringify({
+      {
         userId,
         name: user.name,
         email: user.email,
@@ -14,23 +14,15 @@ export async function setSession(userId, sessionId, user) {
         credits: user.credits,
         totalCredits: user.totalCredits,
         planExpiresAt: user.planExpiresAt,
-      }),
-      "EX",
-      SESSION_TTL,
+      },
+      { ex: SESSION_TTL },
     ),
-    redis.set(
-      `user-session-${userId}`,
-      JSON.stringify({
-        sessionId: sessionId,
-      }),
-    ),
+    redis.set(`user-session-${userId}`, { sessionId }),
   ]);
 }
 
 export async function deleteSession(sessionId) {
-  const { userId } = JSON.parse(
-    (await redis.get(`session-${sessionId}`)) || "{}",
-  );
+  const { userId } = (await redis.get(`session-${sessionId}`)) || {};
   await redis.del(`session-${sessionId}`);
   // Drop the user -> session pointer too, or setSession() would revive this session
   if (userId && (await getSessionByUserId(userId)) === sessionId) {
@@ -39,11 +31,7 @@ export async function deleteSession(sessionId) {
 }
 
 export async function getSessionByUserId(userId) {
-  const rawSessionData = await redis.get(`user-session-${userId}`);
-
-  if (!rawSessionData) return null;
-
-  const sessionData = JSON.parse(rawSessionData);
+  const sessionData = await redis.get(`user-session-${userId}`);
 
   return sessionData?.sessionId || null;
 }

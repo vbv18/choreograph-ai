@@ -1,5 +1,4 @@
 import express from "express";
-import "dotenv/config";
 
 import { connectDatabase } from "./src/config/db.js";
 import router from "./src/routes/billing.route.js";
@@ -10,7 +9,7 @@ app.use(express.json());
 
 app.use("/", router);
 
-const port = process.env.PORT;
+const port = process.env.PORT || 8004;
 
 app.listen(port, () => {
   console.log(`Billing Service is running on port ${port}`);

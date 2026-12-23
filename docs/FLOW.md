@@ -87,7 +87,7 @@ sequenceDiagram
 1. Check that the user ID, message, conversation and agent are present.
 2. Choose an agent if the user selected "Auto".
 3. Check the user's limit for that agent.
-4. Upload any attached files to S3.
+4. Upload any attached files to Cloudflare R2.
 5. Save the user's message.
 6. Run the agent.
 7. Save the reply, with any images or code.
@@ -134,7 +134,7 @@ The app displays generated code but does not run it. Running unknown code safely
 flowchart LR
     Q["User request"] --> M["AI writes structured content"]
     M --> F["Code builds the PDF or PPT, or Pollinations draws the image"]
-    F --> S["S3 stores the file"]
+    F --> S["Cloudflare R2 stores the file"]
     S --> L["User gets a temporary link"]
 ```
 

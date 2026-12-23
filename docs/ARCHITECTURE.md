@@ -126,9 +126,9 @@ The router uses the cheapest method that works, in this order:
 | **Chat** | Loads the recent conversation, adds the new message and asks the model for a reply. |
 | **Coding** | First decides whether the user wants new code or help with existing code. New code comes back as structured files for the code panel. Anything else gets a written answer. |
 | **Search** | Searches the web with Tavily, then passes the results to Chat. Chat is told to answer only from those results. |
-| **Image** | A model turns a short request into a detailed image description. Pollinations draws the picture, and S3 stores it. |
-| **PDF** | A model writes the content as structured data. PDFKit builds the document, and S3 stores it. |
-| **PPT** | A model writes the slides as structured data. PptxGenJS builds the file with a cover, content slides, a conclusion and a closing slide. S3 stores it. |
+| **Image** | A model turns a short request into a detailed image description. Pollinations draws the picture, and Cloudflare R2 stores it. |
+| **PDF** | A model writes the content as structured data. PDFKit builds the document, and Cloudflare R2 stores it. |
+| **PPT** | A model writes the slides as structured data. PptxGenJS builds the file with a cover, content slides, a conclusion and a closing slide. Cloudflare R2 stores it. |
 | **PDF RAG** | Reads the uploaded PDF, finds the parts related to the question and answers only from those parts. |
 | **Vision** | Sends the uploaded image and the question together to a model that can see images. |
 
@@ -194,11 +194,11 @@ Generated code is stored inside its message. The two are always shown together, 
 
 The second key makes it possible to find a user's session and refresh it when their credits change. Signing out deletes both keys. Otherwise, the next credit update would write the old session back.
 
-Redis requires a password, and Docker opens its port only to the local machine.
+Redis is hosted on Upstash. The services reach it over HTTPS with a secret token, so there is no Redis server to run and no open connection to manage.
 
 ### Other storage
 
-- **AWS S3** holds uploaded and generated files. The bucket can stay private, because users receive temporary links. Links to generated files last 24 hours; links to uploads last 7 days, the most S3 allows.
+- **Cloudflare R2** holds uploaded and generated files. The bucket can stay private, because users receive temporary links. Links to generated files last 24 hours; links to uploads last 7 days, the most R2 allows.
 - **Qdrant** holds the embeddings of uploaded PDFs, one collection per conversation.
 
 ---
@@ -213,7 +213,7 @@ Redis requires a password, and Docker opens its port only to the local machine.
 | **Ownership checks** | Reading, renaming and deleting a conversation also checks that it belongs to the user. |
 | **Signed internal requests** | Credit and payment changes between services carry a signature. Explained below. |
 | **Real sign-out** | Signing out deletes the session in Redis, so a copied session ID stops working. |
-| **Redis password** | Redis refuses clients without the password, and its port is closed to other machines. |
+| **Redis token** | Upstash refuses requests without the secret token, and all traffic to it is encrypted. |
 | **Request limits** | Each user has a limit per minute for each agent. |
 | **Payment checks** | The server recalculates Razorpay's signature with its secret key, so a fake "payment successful" message is rejected. |
 | **Price set by the server** | The browser sends only a plan name. The server looks up the price, so a user cannot change it. |

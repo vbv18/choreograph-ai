@@ -9,7 +9,7 @@ export async function getMemory(conversationId) {
   try {
     const cached = await redis.get(key);
     if (cached) {
-      return JSON.parse(cached);
+      return cached;
     }
   } catch (err) {
     console.error("[Get-Memory Cache Error]", err?.message || err);
@@ -18,7 +18,7 @@ export async function getMemory(conversationId) {
   const messages = (await getMessages(conversationId)) || [];
 
   try {
-    await redis.set(key, JSON.stringify(messages), "EX", AGENT_MEMORY_TTL);
+    await redis.set(key, messages, { ex: AGENT_MEMORY_TTL });
   } catch (err) {
     console.error("[Set-Memory Cache Error]", err?.message || err);
   }
@@ -42,7 +42,7 @@ export async function updateMemoryBatch(conversationId, newMessages) {
     const cached = await redis.get(key);
 
     if (cached) {
-      messages = JSON.parse(cached);
+      messages = cached;
       if (!Array.isArray(messages)) {
         messages = await getMessages(conversationId);
       }
@@ -60,7 +60,7 @@ export async function updateMemoryBatch(conversationId, newMessages) {
   messages = messages.slice(-20);
 
   try {
-    await redis.set(key, JSON.stringify(messages), "EX", AGENT_MEMORY_TTL);
+    await redis.set(key, messages, { ex: AGENT_MEMORY_TTL });
   } catch (err) {
     console.error("[Update-Memory Set Error]", err?.message || err);
     throw err;

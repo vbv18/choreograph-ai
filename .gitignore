@@ -1,6 +1,9 @@
 node_modules/
 .env
 serviceAccountKey.json
+.vercel
+.agents/
+.claude/
 
 # Logs
 logs
@@ -14,7 +17,6 @@ lerna-debug.log*
 dist
 dist-ssr
 *.local
-.agents/
 .godaudits/
 
 # Editor directories and files

@@ -4,7 +4,7 @@ import graph from "../graph/graph.js";
 import { router } from "../graph/router.js";
 import { updateMemoryBatch } from "../config/memory.js";
 import deductCredits from "../utils/deductCredits.js";
-import { uploadToS3, getFromS3 } from "../utils/s3.utils.js";
+import { uploadFile, getFileUrl } from "../utils/storage.utils.js";
 import rateLimiter from "../config/rateLimiter.js";
 
 const AGENTS = [
@@ -23,7 +23,7 @@ export async function agent(req, res, next) {
   const { prompt, conversationId, agent: requestedAgent } = req.body;
 
   const userId = req.headers["x-user-id"];
-  const chatServiceUrl = process.env.CHAT_SERVICE_URL;
+  const chatServiceUrl = process.env.CHAT_SERVICE_URL?.replace(/\/$/, "");
 
   let selectedAgent = requestedAgent;
 
@@ -79,7 +79,7 @@ export async function agent(req, res, next) {
 
     await rateLimiter(userId, selectedAgent);
 
-    // 4. Upload attachments to S3
+    // 4. Upload attachments to R2
 
     const attachments = [];
 
@@ -88,11 +88,11 @@ export async function agent(req, res, next) {
         try {
           const buffer = await fs.readFile(file.path);
 
-          const s3FileName = `attachments/${conversationId}/${Date.now()}-${file.originalname}`;
+          const storageKey = `attachments/${conversationId}/${Date.now()}-${file.originalname}`;
 
-          await uploadToS3(s3FileName, buffer, file.mimetype);
+          await uploadFile(storageKey, buffer, file.mimetype);
 
-          const fileUrl = await getFromS3(s3FileName, 7 * 24 * 60 * 60);
+          const fileUrl = await getFileUrl(storageKey, 7 * 24 * 60 * 60);
 
           attachments.push({
             name: file.originalname,

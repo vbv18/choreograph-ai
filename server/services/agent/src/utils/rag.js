@@ -1,4 +1,7 @@
 import fs from "fs";
+// Load the worker first: it supplies the canvas classes pdf-parse needs, which
+// Vercel leaves out of the build unless they are imported directly
+import { CanvasFactory } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 import textSplitter from "../config/text-splitter.js";
 import vectorStore from "../config/vectorDB.js";
@@ -10,6 +13,7 @@ export async function ingestPDF(filePaths, collectionName) {
       const data = await fs.promises.readFile(fp);
       const pdf = new PDFParse({
         data,
+        CanvasFactory,
       });
       const { text } = await pdf.getText();
       return text;

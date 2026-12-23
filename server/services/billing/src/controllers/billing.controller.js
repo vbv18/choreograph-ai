@@ -88,7 +88,7 @@ export async function verifyPayment(req, res) {
       .digest("hex");
 
     await axios.patch(
-      `${process.env.AUTH_SERVICE_URL}/internal/payment`,
+      `${process.env.AUTH_SERVICE_URL?.replace(/\/$/, "")}/internal/payment`,
       body,
       {
         headers: {

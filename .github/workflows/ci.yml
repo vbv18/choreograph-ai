@@ -1,0 +1,37 @@
+name: CI
+
+# Vercel's Git integration builds and deploys. This workflow only checks the code.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - directory: client
+            command: npm run lint && npm run build
+          - directory: server
+            command: npm run lint
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm ci
+
+      - name: Check ${{ matrix.directory }}
+        run: ${{ matrix.command }}

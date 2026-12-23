@@ -7,7 +7,7 @@ export default async function deductCredits(
   humanMessage,
   aiMessage,
 ) {
-  const authServiceUrl = process.env.AUTH_SERVICE_URL;
+  const authServiceUrl = process.env.AUTH_SERVICE_URL?.replace(/\/$/, "");
   const internalSecret = process.env.INTERNAL_SERVICE_SECRET;
 
   if (!userId) {
