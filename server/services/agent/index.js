@@ -14,5 +14,7 @@ app.use(errorMiddleware);
 const port = process.env.PORT || 8003;
 app.listen(port, () => {
   console.log(`Agent Service is running on port ${port}`);
-  connectDatabase();
 });
+
+// Outside the listen callback, which Vercel never calls
+connectDatabase();

@@ -13,5 +13,7 @@ const port = process.env.PORT || 8004;
 
 app.listen(port, () => {
   console.log(`Billing Service is running on port ${port}`);
-  connectDatabase();
 });
+
+// Outside the listen callback, which Vercel never calls
+connectDatabase();

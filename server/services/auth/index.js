@@ -16,11 +16,13 @@ const port = process.env.PORT || 8001;
 
 app.listen(port, () => {
   console.log(`Auth Service is running on port ${port}`);
-  connectDatabase().then(() =>
-    // Backfill users created before the 125-credit default existed
-    UserModel.updateMany(
-      { credits: null },
-      { $set: { credits: 125, totalCredits: 125 } },
-    ),
-  );
 });
+
+// Outside the listen callback, which Vercel never calls
+connectDatabase().then(() =>
+  // Backfill users created before the 125-credit default existed
+  UserModel.updateMany(
+    { credits: null },
+    { $set: { credits: 125, totalCredits: 125 } },
+  ),
+);

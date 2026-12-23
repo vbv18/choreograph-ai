@@ -15,5 +15,7 @@ const port = process.env.PORT || 8002;
 
 app.listen(port, () => {
   console.log(`Chat Service is running on port ${port}`);
-  connectDatabase();
 });
+
+// Outside the listen callback, which Vercel never calls
+connectDatabase();
