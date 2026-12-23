@@ -36,7 +36,7 @@ export default function MessageBubble({
         setCopiedCode("");
       }, 4000);
     } catch {
-      alert("Error! Copy after sometime.");
+      alert("Could not copy. Please try again.");
     }
   }
 
@@ -46,7 +46,7 @@ export default function MessageBubble({
       setCopiedMessage(true);
       setTimeout(() => setCopiedMessage(false), 2000);
     } catch {
-      alert("Error! Copy after sometime.");
+      alert("Could not copy. Please try again.");
     }
   }
 
@@ -73,13 +73,18 @@ export default function MessageBubble({
 
             if (isImg) {
               return (
-                <img
+                <button
                   key={idx}
-                  src={att.url}
-                  alt={att.name || "attachment"}
+                  type="button"
                   onClick={() => setLightBox(att.url)}
-                  className="w-16 h-16 rounded-xl object-cover border border-line bg-fill cursor-zoom-in hover:opacity-90 transition-opacity"
-                />
+                  className="rounded-xl cursor-zoom-in hover:opacity-90 transition-opacity"
+                >
+                  <img
+                    src={att.url}
+                    alt={att.name || "attachment"}
+                    className="w-16 h-16 rounded-xl object-cover border border-line bg-fill"
+                  />
+                </button>
               );
             }
 
@@ -123,16 +128,21 @@ export default function MessageBubble({
                   Image unavailable
                 </div>
               ) : (
-                <img
+                <button
                   key={`${safeSrc}-${index}`}
-                  src={safeSrc}
-                  alt={`Generated image ${index + 1}`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  onError={() => handleImageError(safeSrc)}
+                  type="button"
                   onClick={() => setLightBox(safeSrc)}
-                  className="w-40 h-28 rounded-xl object-cover border border-line cursor-zoom-in hover:opacity-90 transition-opacity"
-                />
+                  className="rounded-xl cursor-zoom-in hover:opacity-90 transition-opacity"
+                >
+                  <img
+                    src={safeSrc}
+                    alt={`Generated image ${index + 1}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={() => handleImageError(safeSrc)}
+                    className="w-40 h-28 rounded-xl object-cover border border-line"
+                  />
+                </button>
               );
             })}
           </div>
@@ -176,7 +186,7 @@ export default function MessageBubble({
               </th>
             ),
             td: ({ children }) => (
-              <td className="border border-line px-3 py-2 text-center">
+              <td className="border border-line px-3 py-2 text-left">
                 {children}
               </td>
             ),
@@ -190,17 +200,17 @@ export default function MessageBubble({
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-accent-ink underline inline-flex items-center gap-1"
+                  className="text-accent-ink underline"
                 >
                   {children}
-                  <ExternalLink size={14} />
+                  <ExternalLink size={14} className="inline ml-1" />
                 </a>
               );
             },
             code: ({ className, children }) => {
               const value = String(children).trim();
 
-              if (!className) {
+              if (!className && !value.includes("\n")) {
                 return (
                   <code className="px-1.5 py-0.5 rounded bg-hover text-[0.9em]">
                     {value}
@@ -208,7 +218,7 @@ export default function MessageBubble({
                 );
               }
 
-              const language = className?.replace("language-", "");
+              const language = className?.replace("language-", "") || "text";
 
               return (
                 <div className="my-4 overflow-hidden rounded-2xl border border-code-line">
@@ -337,15 +347,23 @@ export default function MessageBubble({
       )}
 
       {lightBox && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out">
+        <div
+          role="dialog"
+          aria-label="Image preview"
+          onClick={() => setLightBox(null)}
+          onKeyDown={(e) => e.key === "Escape" && setLightBox(null)}
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-6 cursor-zoom-out"
+        >
           <button
-            onClick={() => setLightBox(null)}
+            autoFocus
+            aria-label="Close image"
             className="cursor-pointer absolute top-5 right-5 text-white/80 hover:text-white bg-white/10 rounded-full p-2"
           >
             <X />
           </button>
           <img
             src={lightBox}
+            alt=""
             className="max-w-[90vw] max-h-[85vh] rounded-2xl object-contain"
           />
         </div>

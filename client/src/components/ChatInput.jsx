@@ -44,6 +44,8 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
   const fileRef = useRef();
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef(null);
+  const textBeforeMic = useRef("");
+  const textareaRef = useRef(null);
 
   useEffect(() => {
     const SpeechRecognition =
@@ -51,22 +53,18 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
     if (!SpeechRecognition) return;
 
     const recognition = new SpeechRecognition();
-    recognition.lan = "en-US";
+    recognition.lang = "en-US";
     recognition.interimResults = true;
     recognition.continuous = true;
 
     recognition.onresult = (event) => {
       let transcript = "";
 
-      for (
-        let index = event.resultIndex;
-        index < event.results.length;
-        index++
-      ) {
+      for (let index = 0; index < event.results.length; index++) {
         transcript += event.results[index][0].transcript;
       }
 
-      setValue(transcript);
+      setValue(textBeforeMic.current + transcript);
     };
 
     recognition.onend = () => {
@@ -74,16 +72,19 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
     };
 
     recognitionRef.current = recognition;
+    return () => recognition.abort();
   }, []);
 
   function toggleMic() {
     if (!recognitionRef.current) {
       alert("Speech recognition not supported.");
+      return;
     }
     if (listening) {
       recognitionRef.current.stop();
       setListening(false);
     } else {
+      textBeforeMic.current = value.trim() ? `${value.trim()} ` : "";
       recognitionRef.current.start();
       setListening(true);
     }
@@ -110,6 +111,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
     lastConsumedPrompt.current = initialPrompt;
 
     setValue(initialPrompt);
+    textareaRef.current?.focus();
     onResetPrompt?.();
   }, [initialPrompt, onResetPrompt]);
 
@@ -118,6 +120,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
 
     if (!prompt || isLoading) return;
 
+    recognitionRef.current?.abort();
     dispatch(setIsLoading(true));
     setErrorMessage("");
     setValue("");
@@ -170,7 +173,6 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
         formData.append("files", file);
       }
       setSelectedFiles([]);
-      if (fileRef.current) fileRef.current.value = "";
 
       const data = await sendMessage(formData, (token) => {
         const openId = store.getState().conversation.selectedConversation?._id;
@@ -181,7 +183,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
       dispatch(setIsLoading(false));
 
       if (data) {
-        if (data.credits) {
+        if (data.credits !== undefined) {
           dispatch(updateCredits(data.credits));
         }
 
@@ -216,10 +218,11 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
         message: error.message,
         data: error.response?.data,
       });
-      setValue(prompt);
+      setValue((prev) => prev || prompt);
+      setSelectedFiles(selectedFiles);
       setErrorMessage(
         error?.response?.data?.message ||
-          "Unable to send message. Please ensure backend services are running.",
+          "Unable to send message. Please try again.",
       );
     } finally {
       dispatch(setIsLoading(false));
@@ -243,10 +246,13 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
   return (
     <div className="relative w-full px-3 md:px-6 pt-2 pb-4 shrink-0">
       {errorMessage && (
-        <div className="max-w-3xl mx-auto mb-2.5 px-3 py-2 rounded-2xl bg-danger/10 border border-danger/30 text-danger text-[13px] flex items-center justify-between gap-2">
+        <div
+          role="alert"
+          className="max-w-3xl mx-auto mb-2.5 px-3 py-2 rounded-2xl bg-danger/10 border border-danger/30 text-danger text-[13px] flex items-center justify-between gap-2"
+        >
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle size={14} className="shrink-0" />
-            <span className="truncate">{errorMessage}</span>
+            <span className="min-w-0 break-words">{errorMessage}</span>
           </div>
           <button
             type="button"
@@ -281,6 +287,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
                   onClick={() =>
                     setSelectedFiles(selectedFiles.filter((_, i) => i !== idx))
                   }
+                  aria-label={`Remove ${file.name}`}
                   className="hover:text-danger cursor-pointer"
                 >
                   <X size={12} />
@@ -291,24 +298,32 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
         )}
 
         <textarea
+          ref={textareaRef}
           aria-label="Message prompt"
           placeholder="Ask me anything..."
           rows={2}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          disabled={isLoading}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (
+              e.key === "Enter" &&
+              !e.shiftKey &&
+              !e.nativeEvent.isComposing
+            ) {
               e.preventDefault();
               handleSendMessage();
             }
           }}
-          className="w-full bg-transparent px-3 pb-1 outline-none resize-none text-[15px] placeholder:text-ink-muted leading-relaxed [scrollbar-width:none] [&::-webkit-scrollbar]:hidden disabled:opacity-50"
+          className="w-full field-sizing-content min-h-14 max-h-48 bg-transparent px-3 pb-1 outline-none resize-none text-base md:text-[15px] placeholder:text-ink-muted leading-relaxed [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         />
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
             {/* Agent Dropdown */}
-            <div ref={agentMenuRef} className="relative">
+            <div
+              ref={agentMenuRef}
+              onKeyDown={(e) => e.key === "Escape" && setIsAgentMenuOpen(false)}
+              className="relative"
+            >
               <button
                 type="button"
                 onClick={() => setIsAgentMenuOpen((prev) => !prev)}
@@ -365,6 +380,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
               onChange={(e) => {
                 const files = Array.from(e.target.files || []);
                 setSelectedFiles((prev) => [...prev, ...files]);
+                e.target.value = ""; // so the same file can be picked again
               }}
             />
             <button
@@ -373,7 +389,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
               aria-label="Attach file"
               disabled={isLoading}
               onClick={() => fileRef.current.click()}
-              className="flex items-center justify-center w-8 h-8 rounded-full text-ink-muted hover:bg-hover transition-colors cursor-pointer"
+              className="flex items-center justify-center w-8 h-8 rounded-full text-ink-muted hover:bg-hover transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Paperclip size={16} />
             </button>
@@ -384,7 +400,7 @@ export default function ChatInput({ initialPrompt, onResetPrompt }) {
               title="Voice input"
               aria-label="Voice input"
               disabled={isLoading}
-              className={`flex items-center justify-center w-8 h-8 rounded-full transition-colors cursor-pointer
+              className={`flex items-center justify-center w-8 h-8 rounded-full transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
               ${listening ? "bg-danger text-app" : "text-ink-muted hover:bg-hover"}`}
             >
               <Mic size={16} />

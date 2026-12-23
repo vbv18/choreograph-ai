@@ -121,7 +121,7 @@ export default function Artifact() {
       className={`h-full border-l border-code-line flex flex-col overflow-hidden shrink-0 bg-code text-code-ink ${
         isFullscreen
           ? "fixed inset-0 w-full z-50"
-          : "fixed inset-y-0 right-0 z-40 w-full sm:w-[480px] lg:static lg:z-20 md:w-[540px] xl:w-[620px]"
+          : "fixed inset-y-0 right-0 z-40 w-full sm:w-[480px] md:w-[540px] lg:static lg:z-20 lg:w-[420px] xl:w-[620px]"
       }`}
     >
       {/* Top Header */}

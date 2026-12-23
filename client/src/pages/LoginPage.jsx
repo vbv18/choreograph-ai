@@ -40,6 +40,8 @@ export default function Login() {
       const token = await loginData.user.getIdToken();
       await handleLogin(token);
     } catch (error) {
+      if (error.code === "auth/popup-closed-by-user") return;
+
       console.error("[Google-Login-Error]", {
         status: error.response?.status,
         message: error.message,
@@ -69,7 +71,10 @@ export default function Login() {
         </div>
 
         {errorMsg && (
-          <div className="px-3 py-2 rounded-2xl border border-danger/30 bg-danger/10 text-danger text-[13px]">
+          <div
+            role="alert"
+            className="px-3 py-2 rounded-2xl border border-danger/30 bg-danger/10 text-danger text-[13px]"
+          >
             {errorMsg}
           </div>
         )}

@@ -97,6 +97,8 @@ export default function SideBar() {
         dispatch(addConversation(data));
         dispatch(setSelectedConversation(data));
         setIsMobileOpen(false);
+      } else {
+        alert("Could not create a chat. Please try again.");
       }
     } catch {
       // Creation error handled gracefully
@@ -144,7 +146,8 @@ export default function SideBar() {
       if (updated && updated._id) {
         dispatch(setConversationTitle(updated));
       } else {
-        dispatch(setConversationTitle({ _id: convId, title: trimmed }));
+        alert("Could not rename the chat. Please try again.");
+        return;
       }
       setEditingConvId(null);
       setEditingTitle("");
@@ -164,12 +167,14 @@ export default function SideBar() {
       e.stopPropagation();
       e.preventDefault();
     }
-    if (deletingConvId) return;
+    if (deletingConvId || !confirm("Delete this chat?")) return;
     setDeletingConvId(convId);
     try {
       const res = await deleteConversation(convId);
       if (res) {
         dispatch(deleteConversationAction(convId));
+      } else {
+        alert("Could not delete the chat. Please try again.");
       }
     } catch (error) {
       console.error("[Delete-Conversation-Error]", {
@@ -190,13 +195,15 @@ export default function SideBar() {
     try {
       await logout();
       dispatch(setUserData(null));
+      dispatch(setConversations([]));
+      dispatch(setSelectedConversation(null));
     } catch (error) {
       console.error("[Logout Error]", {
         status: error.response?.status,
         message: error.message,
         data: error.response?.data,
       });
-      alert("LogOut Failed! Try again later.");
+      alert("Could not log out. Please try again.");
     } finally {
       setIsLoggingOut(false);
     }
@@ -245,9 +252,12 @@ export default function SideBar() {
       {!isMobileOpen && (
         <button
           type="button"
-          onClick={() => setIsMobileOpen(true)}
+          onClick={() => {
+            setIsMobileOpen(true);
+            setIsCollapsed(false);
+          }}
           aria-label="Open sidebar"
-          className="fixed top-3 left-3 z-30 lg:hidden p-2 rounded-full text-ink-muted hover:bg-hover transition-colors"
+          className="fixed top-3 left-3 z-30 lg:hidden p-2 rounded-full text-ink-muted hover:bg-hover transition-colors cursor-pointer"
         >
           <PanelLeft size={18} />
         </button>
@@ -257,7 +267,7 @@ export default function SideBar() {
       <aside
         aria-label="Sidebar navigation"
         className={`fixed lg:static inset-y-0 left-0 z-50 h-dvh shrink-0 bg-sidebar flex flex-col justify-between transition-all duration-200 ease-in-out select-none
-                    ${isMobileOpen ? "translate-x-0 w-[270px]" : "-translate-x-full lg:translate-x-0"}
+                    ${isMobileOpen ? "translate-x-0 w-[270px]" : "-translate-x-full invisible lg:translate-x-0 lg:visible"}
                     ${isCollapsed ? "lg:w-[68px]" : "lg:w-[260px]"}
                 `}
       >
@@ -270,7 +280,7 @@ export default function SideBar() {
                 onClick={() => setIsCollapsed(false)}
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
-                className="hidden lg:flex w-10 h-10 mx-auto items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors"
+                className="hidden lg:flex w-10 h-10 mx-auto items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors cursor-pointer"
               >
                 <PanelLeftOpen size={18} />
               </button>
@@ -288,7 +298,7 @@ export default function SideBar() {
                     onClick={() => setIsCollapsed(true)}
                     title="Collapse sidebar"
                     aria-label="Collapse sidebar"
-                    className="hidden lg:flex w-7 h-7 items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors"
+                    className="hidden lg:flex w-7 h-7 items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors cursor-pointer"
                   >
                     <PanelLeftClose size={17} />
                   </button>
@@ -299,7 +309,7 @@ export default function SideBar() {
                     onClick={() => setIsMobileOpen(false)}
                     title="Close sidebar"
                     aria-label="Close sidebar"
-                    className="flex lg:hidden w-7 h-7 items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors"
+                    className="flex lg:hidden w-7 h-7 items-center justify-center rounded-full text-ink-muted hover:bg-hover transition-colors cursor-pointer"
                   >
                     <X size={18} />
                   </button>
@@ -415,7 +425,7 @@ export default function SideBar() {
                             }}
                             disabled={isSavingEdit}
                             autoFocus
-                            className="flex-1 min-w-0 bg-surface text-[13px] px-3 py-1 rounded-full"
+                            className="flex-1 min-w-0 bg-surface text-base lg:text-[13px] px-3 py-1 rounded-full"
                           />
                           <button
                             type="submit"
@@ -497,18 +507,23 @@ export default function SideBar() {
           {userData ? (
             isCollapsed ? (
               <div className="flex flex-col items-center gap-2 py-1">
-                <div
-                  title={`${userData.name || "User"} (${userData.plan || "Free"})`}
+                <button
+                  type="button"
+                  onClick={() => setShowBilling(true)}
+                  title="View usage & billing"
+                  aria-label="View usage & billing"
+                  className="rounded-full cursor-pointer"
                 >
                   {avatar}
-                </div>
+                </button>
 
                 <button
                   type="button"
                   onClick={handleLogOut}
+                  disabled={isLoggingOut}
                   title="Log out"
                   aria-label="Log out"
-                  className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:text-danger hover:bg-danger/10 transition-colors"
+                  className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer disabled:opacity-50"
                 >
                   <LogOut size={16} />
                 </button>

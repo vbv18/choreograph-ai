@@ -9,5 +9,6 @@ export default async function logout() {
       message: error.message,
       data: error.response?.data,
     });
+    throw error;
   }
 }

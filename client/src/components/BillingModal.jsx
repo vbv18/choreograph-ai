@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
+import { useState } from "react";
 import { PLANS } from "../lib/data.js";
 import { useDispatch, useSelector } from "react-redux";
 import createOrder from "../features/createOrder.js";
@@ -13,8 +14,11 @@ export default function BillingModal({ open, onClose }) {
   const credits = userData?.credits ?? plan?.credits ?? 125;
   const totalCredits = userData?.totalCredits ?? plan?.totalCredits ?? 125;
   const dispatch = useDispatch();
+  const [isUpgrading, setIsUpgrading] = useState(false);
 
   async function handleUpgradeButton(planId) {
+    setIsUpgrading(true);
+
     try {
       const payload = {
         planId,
@@ -42,7 +46,9 @@ export default function BillingModal({ open, onClose }) {
               data: error.response?.data,
             });
 
-            throw error;
+            alert(
+              "Could not confirm your payment. Refresh the page before paying again.",
+            );
           }
         },
         theme: {
@@ -54,6 +60,9 @@ export default function BillingModal({ open, onClose }) {
       razorpay.open();
     } catch (error) {
       console.error("[Plan-Purchase Error]", error.message);
+      alert("Could not start the payment. Please try again.");
+    } finally {
+      setIsUpgrading(false);
     }
   }
 
@@ -79,6 +88,7 @@ export default function BillingModal({ open, onClose }) {
             exit={{ x: "100%" }}
             transition={{ duration: 0.25 }}
             className="fixed right-0 top-0 z-50 flex h-dvh w-full max-w-[380px] flex-col gap-6 overflow-y-auto p-6 bg-app sm:rounded-l-[28px]"
+            onKeyDown={(e) => e.key === "Escape" && onClose()}
             role="dialog"
             aria-modal="true"
             aria-labelledby="billing-title"
@@ -93,6 +103,7 @@ export default function BillingModal({ open, onClose }) {
               </h2>
 
               <button
+                autoFocus
                 onClick={onClose}
                 aria-label="Close billing"
                 className="w-9 h-9 -mr-2 rounded-full text-ink-muted hover:bg-hover flex items-center justify-center transition-colors cursor-pointer"
@@ -139,7 +150,8 @@ export default function BillingModal({ open, onClose }) {
                   </div>
                   <button
                     onClick={() => handleUpgradeButton(paidPlan.id)}
-                    className="px-4.5 py-2.5 rounded-full text-sm font-semibold bg-accent text-on-accent hover:opacity-90 transition-opacity cursor-pointer"
+                    disabled={isUpgrading}
+                    className="px-4.5 py-2.5 rounded-full text-sm font-semibold bg-accent text-on-accent hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
                   >
                     Upgrade
                   </button>
