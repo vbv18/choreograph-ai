@@ -1,11 +1,27 @@
 import mongoose from "mongoose";
+import UserModel from "../models/user.model.js";
 
-export async function connectDatabase() {
+let connection;
+
+// Called on every request, but connects only once. Vercel can start a service
+// early and pause it, so connecting while the code loads would time out
+export function connectDatabase() {
+  connection ??= connect();
+  return connection;
+}
+
+async function connect() {
   try {
-    const connectionString = process.env.MONGO_URI;
-    await mongoose.connect(connectionString, {
+    await mongoose.connect(process.env.MONGO_URI, {
       dbName: "choreograph-auth",
     });
+
+    // Backfill users created before the 125-credit default existed
+    await UserModel.updateMany(
+      { credits: null },
+      { $set: { credits: 125, totalCredits: 125 } },
+    );
+
     console.log("Connected to MongoDB");
   } catch (error) {
     console.error("[DB] Error connecting to MongoDB", {
@@ -14,6 +30,7 @@ export async function connectDatabase() {
       data: error.response?.data,
     });
 
-    process.exit(1);
+    connection = undefined; // so the next request tries again
+    throw error;
   }
 }

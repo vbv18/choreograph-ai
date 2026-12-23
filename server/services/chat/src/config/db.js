@@ -1,9 +1,17 @@
 import mongoose from "mongoose";
 
-export async function connectDatabase() {
+let connection;
+
+// Called on every request, but connects only once. Vercel can start a service
+// early and pause it, so connecting while the code loads would time out
+export function connectDatabase() {
+  connection ??= connect();
+  return connection;
+}
+
+async function connect() {
   try {
-    const connectionString = process.env.MONGO_URI;
-    await mongoose.connect(connectionString, {
+    await mongoose.connect(process.env.MONGO_URI, {
       dbName: "choreograph-chat",
     });
     console.log("Connected to MongoDB");
@@ -14,6 +22,7 @@ export async function connectDatabase() {
       data: error.response?.data,
     });
 
-    process.exit(1);
+    connection = undefined; // so the next request tries again
+    throw error;
   }
 }
