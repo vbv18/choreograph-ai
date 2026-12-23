@@ -15,6 +15,7 @@ dist
 dist-ssr
 *.local
 .agents/
+.claude/
 .godaudits/
 
 # Editor directories and files
