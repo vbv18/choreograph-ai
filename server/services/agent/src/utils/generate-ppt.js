@@ -1,5 +1,10 @@
-import pptxgen from "pptxgenjs";
+import { createRequire } from "module";
 import { PPT_COLOR_PALETTE } from "../../../lib/constant.js";
+
+// pptxgenjs's ES module build is mislabelled and crashes the service on Vercel,
+// so load its CommonJS build instead
+const require = createRequire(import.meta.url);
+const pptxgen = require("pptxgenjs");
 
 const colors = PPT_COLOR_PALETTE;
 
